@@ -945,45 +945,47 @@ void Sh2::start64bitsDivision() {
 }
 
 void Sh2::runInterruptController() {
-    if (!is_interrupted_) {
-        if (!pending_interrupts_.empty()) {
-            const auto  interrupt_mask = (regs_.sr >> Sh2Regs::StatusRegister::i_shft);
-            const auto& interrupt      = pending_interrupts_.front();
-            if ((interrupt.level > interrupt_mask) || interrupt == is::nmi) {
+    // Nested interrupts are allowed: an interrupt is taken whenever its level is
+    // greater than the current SR interrupt mask, even while another interrupt
+    // routine is executing (the SH-2 saves SR/PC on the stack for each nesting level).
+    if (!pending_interrupts_.empty()) {
+        const auto  interrupt_mask = (regs_.sr >> Sh2Regs::StatusRegister::i_shft);
+        const auto& interrupt      = pending_interrupts_.front();
+        if ((interrupt.level > interrupt_mask) || interrupt == is::nmi) {
+            Log::debug(Logger::sh2,
+                       "{} SH2 interrupt request {:#0x} {:#0x}, PC={:#0x}",
+                       sh2_type_name_.at(sh2_type_),
+                       interrupt.vector,
+                       interrupt.level,
+                       pc_);
+
+            is_level_interrupted_[interrupt.level] = false;
+
+            // SR and PC are saved to the stack.
+            constexpr auto sr_stack_offset = u8{4};
+            constexpr auto pc_stack_offset = u8{8};
+
+            modules_.memory()->write(r_[sp_register_index] - sr_stack_offset, regs_.sr.data());
+            modules_.memory()->write(r_[sp_register_index] - pc_stack_offset, pc_);
+
+            r_[sp_register_index] = r_[sp_register_index] - 8; // Stack pointer is updated.
+
+            // sr_.i = interrupt.level;
+            regs_.sr.upd(Sh2Regs::StatusRegister::interruptMask(interrupt.level));
+
+            if (interrupt != is::nmi) {
+                is_interrupted_    = true; // Entering interrupt mode.
+                current_interrupt_ = interrupt;
+                interrupt_stack_.push_back(interrupt);
                 Log::debug(Logger::sh2,
-                           "{} SH2 interrupt request {:#0x} {:#0x}, PC={:#0x}",
+                           "{} SH2 {} interrupt routine started, pc={:#0x}",
                            sh2_type_name_.at(sh2_type_),
-                           interrupt.vector,
-                           interrupt.level,
+                           interrupt.name,
                            pc_);
-
-                is_level_interrupted_[interrupt.level] = false;
-
-                // SR and PC are saved to the stack.
-                constexpr auto sr_stack_offset = u8{4};
-                constexpr auto pc_stack_offset = u8{8};
-
-                modules_.memory()->write(r_[sp_register_index] - sr_stack_offset, regs_.sr.data());
-                modules_.memory()->write(r_[sp_register_index] - pc_stack_offset, pc_);
-
-                r_[sp_register_index] = r_[sp_register_index] - 8; // Stack pointer is updated.
-
-                // sr_.i = interrupt.level;
-                regs_.sr.upd(Sh2Regs::StatusRegister::interruptMask(interrupt.level));
-
-                if (interrupt != is::nmi) {
-                    is_interrupted_    = true; // Entering interrupt mode.
-                    current_interrupt_ = interrupt;
-                    Log::debug(Logger::sh2,
-                               "{} SH2 {} interrupt routine started, pc={:#0x}",
-                               sh2_type_name_.at(sh2_type_),
-                               interrupt.name,
-                               pc_);
-                }
-                pc_ = modules_.memory()->read<u32>(interrupt.vector * 4 + vbr_);
-
-                pending_interrupts_.pop_front(); // Interrupt is removed from the list.
             }
+            pc_ = modules_.memory()->read<u32>(interrupt.vector * 4 + vbr_);
+
+            pending_interrupts_.pop_front(); // Interrupt is removed from the list.
         }
     }
 }
