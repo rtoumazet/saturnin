@@ -1254,12 +1254,18 @@ void BasicInterpreter::rte(Sh2& s) {
     s.cycles_elapsed_ = 4;
 
     if (s.is_interrupted_) {
+        // Nested interrupts: restore the interrupt being returned from.
+        if (!s.interrupt_stack_.empty()) {
+            s.current_interrupt_ = s.interrupt_stack_.back();
+            s.interrupt_stack_.pop_back();
+        }
+        const auto returned_interrupt = s.current_interrupt_;
         // Current sh2 is interrupted, we get back to regular flow
         if (s.sh2_type_ == Sh2Type::master) {
             using enum Logger;
-            s.modules_.scu()->clearInterruptFlag(s.current_interrupt_);
+            s.modules_.scu()->clearInterruptFlag(returned_interrupt);
             Log::debug(Logger::sh2, "*** Back from interrupt ***");
-            switch (s.current_interrupt_.vector) {
+            switch (returned_interrupt.vector) {
                 case is::vector_v_blank_in: Log::debug(sh2, "VBlank-In interrupt routine finished"); break;
                 case is::vector_v_blank_out: Log::debug(sh2, "VBlank-Out interrupt routine finished"); break;
                 case is::vector_h_blank_in: Log::debug(sh2, "HBlank-In interrupt routine finished"); break;
@@ -1274,15 +1280,15 @@ void BasicInterpreter::rte(Sh2& s) {
                 case is::vector_level_0_dma_end: Log::debug(sh2, "Level 0 DMA End interrupt routine finished"); break;
                 case is::vector_dma_illegal: Log::debug(sh2, "DMA Illegal interrupt routine finished"); break;
                 case is::vector_sprite_draw_end: Log::debug(sh2, "Sprite Draw End interrupt routine finished"); break;
-                default: Log::warning(sh2, "Unknow interrupt vector:{:#0x}", s.current_interrupt_.level);
+                default: Log::warning(sh2, "Unknow interrupt vector:{:#0x}", returned_interrupt.level);
             }
 
-            Log::debug(sh2, "Level:{:#0x}", s.current_interrupt_.level);
+            Log::debug(sh2, "Level:{:#0x}", returned_interrupt.level);
         }
 
-        s.is_interrupted_                                   = false;
-        s.current_interrupt_                                = is::undefined;
-        s.is_level_interrupted_[s.current_interrupt_.level] = false;
+        s.is_interrupted_                          = s.interrupt_stack_.empty() == false;
+        s.current_interrupt_                       = s.interrupt_stack_.empty() ? is::undefined : s.interrupt_stack_.back();
+        s.is_level_interrupted_[returned_interrupt.level] = false;
     }
 }
 

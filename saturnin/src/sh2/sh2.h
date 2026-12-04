@@ -793,6 +793,7 @@ class Sh2 {
     bool                                  is_interrupted_{};        ///< True if this sh2 is interrupted.
     std::array<bool, max_interrupt_level> is_level_interrupted_{};  ///< Determines if any given level is already interrupted.
     Interrupt                             current_interrupt_{is::undefined}; ///< Interrupt in execution
+    std::vector<Interrupt>                interrupt_stack_ = {};    ///< Stack of nested interrupts in execution.
     //@}
 
     /// \name DMAC (Direct Memory Access Controller)
