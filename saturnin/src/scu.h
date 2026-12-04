@@ -521,15 +521,7 @@ class Scu {
 
     void dmaUpdateWriteAddress(DmaLevel l, u32 data);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Scu::dmaSort();
-    ///
-    /// \brief  Sorts the DMA queue
-    ///
-    /// \author Runik
-    /// \date   01/01/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Sorts the DMA queue
     void dmaSort();
 
     // using DmaConfigurations = std::vector<DmaConfiguration>;
