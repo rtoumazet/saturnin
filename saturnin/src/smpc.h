@@ -34,6 +34,7 @@
 #include <saturnin/src/smpc_registers.h>
 #include <saturnin/src/emulator_context.h>
 #include <saturnin/src/emulator_modules.h>
+#include <saturnin/src/eeprom.h>
 
 namespace saturnin::core {
 
@@ -642,6 +643,12 @@ class Smpc {
 
     void initializeRegisterNameMap();
 
+    // Initializes the ST-V EEPROM and loads its content.
+    void initializeEeprom();
+
+    // Applies the current PDR1 value to the ST-V EEPROM lines, saving its content if it changed.
+    void updateEeprom();
+
     EmulatorModules modules_;
 
     SmpcRegs regs_{}; ///< Internal registers
@@ -666,6 +673,8 @@ class Smpc {
     std::vector<u8> full_peripheral_data_table_;               ///< The full peripheral data table
 
     std::array<u8, 0x4> smem_{}; ///< SMPC battery backupable memory (4B).
+
+    Eeprom eeprom_; // ST-V serial EEPROM, wired to the peripheral ports.
 
     AddressToNameMap address_to_name_; ///< Link between a register address and its name.
 };
