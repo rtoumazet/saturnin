@@ -322,6 +322,8 @@ void Smpc::reset() {
     regs_.iosel = {};
     regs_.exle  = {};
 
+    eeprom_.reset();
+
     for (u8 i = 0; i < 4; ++i) {
         smem_[i] = 0;
     }
@@ -894,6 +896,10 @@ auto Smpc::read(const u32 addr) -> u8 {
                 // line being released).
                 auto pdr2 = static_cast<u8>(SmpcRegs::Pdr::stv_pdr_mask);
 
+                // The EEPROM data output line is pulled up when the chip is not selected or not
+                // shifting out a word.
+                if (!eeprom_.dataOut()) { pdr2 &= static_cast<u8>(~SmpcRegs::Pdr::eeprom_do.bits()); }
+
                 const auto board = stv_mapping_.board_controls;
                 if (isKeyPressed(board.test_switch, openglWindow())) {
                     pdr2 &= static_cast<u8>(~SmpcRegs::Pdr::test_sw.bits());
@@ -964,7 +970,10 @@ void Smpc::write(const u32 addr, const u8 data) {
         case input_register_4: regs_.ireg[4] = data; break;
         case input_register_5: regs_.ireg[5] = data; break;
         case input_register_6: regs_.ireg[6] = data; break;
-        case port_data_register_1: regs_.pdr1.upd(Pdr::pdr(data)); break;
+        case port_data_register_1:
+            regs_.pdr1.upd(Pdr::pdr(data));
+            if (modules_.context()->hardwareMode() == HardwareMode::stv) { updateEeprom(); }
+            break;
         case port_data_register_2:
             if (modules_.context()->hardwareMode() == HardwareMode::stv) {
                 // PDR2 bit 4 is the sound reset line (active low) : bit set means the
@@ -1022,6 +1031,33 @@ void Smpc::initialize() {
     Log::info(Logger::smpc, tr("SMPC initialization"));
     initializeRegisterNameMap();
     reset();
+    initializeEeprom();
+}
+
+void Smpc::initializeEeprom() {
+    if (modules_.context()->hardwareMode() != HardwareMode::stv) { return; }
+
+    if (eeprom_.load()) {
+        Log::info(Logger::smpc, tr("ST-V EEPROM settings loaded from {0}"), Eeprom::file_name);
+        return;
+    }
+
+    // The blank content is written right away so that the settings file exists from the first start.
+    Log::info(Logger::smpc, tr("ST-V EEPROM initialized with a blank content, saved to {0}"), Eeprom::file_name);
+    if (!eeprom_.save()) {
+        Log::warning(Logger::smpc, tr("Could not save ST-V EEPROM settings to {0}"), Eeprom::file_name);
+    }
+}
+
+void Smpc::updateEeprom() {
+    if (!eeprom_.writePort(regs_.pdr1.data())) { return; }
+
+    // The settings are only programmed when the bios setup or a game saves them, so persisting the
+    // content on each change costs nothing.
+    Log::debug(Logger::smpc, tr("ST-V EEPROM settings modified, saving them to {0}"), Eeprom::file_name);
+    if (!eeprom_.save()) {
+        Log::warning(Logger::smpc, tr("Could not save ST-V EEPROM settings to {0}"), Eeprom::file_name);
+    }
 }
 
 void Smpc::run(const s8 cycles) {
