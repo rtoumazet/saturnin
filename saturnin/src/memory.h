@@ -885,6 +885,109 @@ struct writeWorkramLow {
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+/// \fn auto readStvIoByte(const Memory& m, const u32 addr) -> u8
+///
+/// \brief  Reads a byte of the Stv i/o board, the input ports being sampled from the input system.
+///
+/// \param  m       The memory.
+/// \param  addr    The address.
+///
+/// \returns    The byte value.
+////////////////////////////////////////////////////////////////////////////////////////////////////
+
+inline auto readStvIoByte(const Memory& m, const u32 addr) -> u8 {
+    auto data = u8{};
+    switch (addr & 0xFFFFFF) {
+        case stv_io_port_a: {
+            const auto p1 = m.modules_.smpc()->getStvPeripheralMapping().player_1;
+            if (isKeyPressed(p1.button_1, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::button_1);
+            }
+            if (isKeyPressed(p1.button_2, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::button_2);
+            }
+            if (isKeyPressed(p1.button_3, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::button_3);
+            }
+            if (isKeyPressed(p1.button_4, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::button_4);
+            }
+            if (isKeyPressed(p1.direction_down, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::down);
+            }
+            if (isKeyPressed(p1.direction_up, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::up);
+            }
+            if (isKeyPressed(p1.direction_right, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::right);
+            }
+            if (isKeyPressed(p1.direction_left, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::left);
+            }
+            break;
+        }
+        case stv_io_port_b: {
+            const auto p2 = m.modules_.smpc()->getStvPeripheralMapping().player_2;
+            if (isKeyPressed(p2.button_1, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::button_1);
+            }
+            if (isKeyPressed(p2.button_2, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::button_2);
+            }
+            if (isKeyPressed(p2.button_3, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::button_3);
+            }
+            if (isKeyPressed(p2.button_4, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::button_4);
+            }
+            if (isKeyPressed(p2.direction_down, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::down);
+            }
+            if (isKeyPressed(p2.direction_up, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::up);
+            }
+            if (isKeyPressed(p2.direction_right, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::right);
+            }
+            if (isKeyPressed(p2.direction_left, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::left);
+            }
+            break;
+        }
+        case stv_io_port_c: {
+            const auto board = m.modules_.smpc()->getStvPeripheralMapping().board_controls;
+            if (isKeyPressed(board.p1_coin_switch, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::coin_switch_player1);
+            }
+            if (isKeyPressed(board.p2_coin_switch, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::coin_switch_player2);
+            }
+            if (isKeyPressed(board.test_switch, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::test_switch);
+            }
+            if (isKeyPressed(board.service_switch, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::service_switch);
+            }
+            if (isKeyPressed(board.p1_start, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::start_player1);
+            }
+            if (isKeyPressed(board.p2_start, m.modules_.context()->openglWindow())) {
+                data |= util::toUnderlying(StvIOPort::start_player2);
+            }
+            break;
+        }
+        case stv_io_port_d: {
+            data = rawRead<u8>(m.stv_io_, addr & stv_io_memory_mask);
+            data |= util::toUnderlying(StvIOPort::port_d);
+            break;
+        }
+        default: data = rawRead<u8>(m.stv_io_, addr & stv_io_memory_mask);
+    }
+
+    return ~data;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
 /// \struct    readStvIo
 ///
 /// \brief Stv i/o read handler.
@@ -898,110 +1001,22 @@ struct writeWorkramLow {
 template<typename T>
 struct readStvIo {
     operator Memory::ReadType<T>() const {
-        return [](const Memory& m, const u32 addr) -> T { return rawRead<T>(m.stv_io_, addr & stv_io_memory_mask); };
+        // The i/o board is byte wide : wider accesses are composed from the byte accesses, in the
+        // byte order of the SH2 (big endian).
+        return [](const Memory& m, const u32 addr) -> T {
+            auto value = T{};
+            for (auto i = u32{}; i < sizeof(T); ++i) {
+                value = static_cast<T>((value << 8) | static_cast<T>(readStvIoByte(m, addr + i)));
+            }
+            return value;
+        };
     }
 };
 
 // Specialization for 8 bits data.
 template<>
 struct readStvIo<u8> {
-    operator Memory::ReadType<u8>() const {
-        return [](const Memory& m, const u32 addr) -> u8 {
-            // WIP use gainput/glfw3 to manage inputs
-            auto data = u8{};
-            switch (addr & 0xFFFFFF) {
-                case stv_io_port_a: {
-                    const auto p1 = m.modules_.smpc()->getStvPeripheralMapping().player_1;
-                    if (isKeyPressed(p1.button_1, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::button_1);
-                    }
-                    if (isKeyPressed(p1.button_2, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::button_2);
-                    }
-                    if (isKeyPressed(p1.button_3, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::button_3);
-                    }
-                    if (isKeyPressed(p1.button_4, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::button_4);
-                    }
-                    if (isKeyPressed(p1.direction_down, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::down);
-                    }
-                    if (isKeyPressed(p1.direction_up, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::up);
-                    }
-                    if (isKeyPressed(p1.direction_right, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::right);
-                    }
-                    if (isKeyPressed(p1.direction_left, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::left);
-                    }
-                    break;
-                }
-                case stv_io_port_b: {
-                    const auto p2 = m.modules_.smpc()->getStvPeripheralMapping().player_2;
-                    if (isKeyPressed(p2.button_1, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::button_1);
-                    }
-                    if (isKeyPressed(p2.button_2, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::button_2);
-                    }
-                    if (isKeyPressed(p2.button_3, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::button_3);
-                    }
-                    if (isKeyPressed(p2.button_4, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::button_4);
-                    }
-                    if (isKeyPressed(p2.direction_down, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::down);
-                    }
-                    if (isKeyPressed(p2.direction_up, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::up);
-                    }
-                    if (isKeyPressed(p2.direction_right, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::right);
-                    }
-                    if (isKeyPressed(p2.direction_left, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::left);
-                    }
-                    break;
-                }
-                case stv_io_port_c: {
-                    const auto board = m.modules_.smpc()->getStvPeripheralMapping().board_controls;
-                    if (isKeyPressed(board.p1_coin_switch, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::coin_switch_player1);
-                    }
-                    if (isKeyPressed(board.p2_coin_switch, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::coin_switch_player2);
-                    }
-                    if (isKeyPressed(board.test_switch, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::test_switch);
-                        m.modules_.smpc()->setTestSwitch();
-                    }
-                    if (isKeyPressed(board.service_switch, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::service_switch);
-                        m.modules_.smpc()->setServiceSwitch();
-                    }
-                    if (isKeyPressed(board.p1_start, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::start_player1);
-                    }
-                    if (isKeyPressed(board.p2_start, m.modules_.context()->openglWindow())) {
-                        data |= util::toUnderlying(StvIOPort::start_player2);
-                    }
-                    break;
-                }
-                case stv_io_port_d: {
-                    data = rawRead<u8>(m.stv_io_, addr & stv_io_memory_mask);
-                    data |= util::toUnderlying(StvIOPort::port_d);
-                    break;
-                }
-                default: data = rawRead<u8>(m.stv_io_, addr & stv_io_memory_mask);
-            }
-            // data = ~data;
-            // return data;
-            return ~data;
-        };
-    }
+    operator Memory::ReadType<u8>() const { return readStvIoByte; }
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -888,15 +888,24 @@ auto Smpc::read(const u32 addr) -> u8 {
             return regs_.pdr1 >> SmpcRegs::Pdr::pdr_shft;
         case port_data_register_2:
             if (modules_.context()->hardwareMode() == HardwareMode::stv) {
-                // The ST-V bios polls PDR2 for the test/service switches (active low, pulled up)
-                // and the sound status (bit 4, active low). Switch presses clear their bits
-                // directly in the register, and clearStvSwitchs() rebuilds the pull-ups each frame.
-                return static_cast<u8>(regs_.pdr2 >> SmpcRegs::Pdr::pdr_shft);
+                // The ST-V bios polls PDR2 for the test/service switches, so they have to be
+                // sampled on each read : the JAMMA i/o board isn't read by every bios screen.
+                // The other pins are pulled up (bits 3 and 4 are forced high, the sound reset
+                // line being released).
+                auto pdr2 = static_cast<u8>(SmpcRegs::Pdr::stv_pdr_mask);
+
+                const auto board = stv_mapping_.board_controls;
+                if (isKeyPressed(board.test_switch, openglWindow())) {
+                    pdr2 &= static_cast<u8>(~SmpcRegs::Pdr::test_sw.bits());
+                }
+                if (isKeyPressed(board.service_switch, openglWindow())) {
+                    pdr2 &= static_cast<u8>(~SmpcRegs::Pdr::serv_sw.bits());
+                }
+
+                return pdr2;
             }
 
             return regs_.pdr2 >> SmpcRegs::Pdr::pdr_shft;
-            Log::debug(Logger::smpc, "PDR2 read : {:#0x}", regs_.pdr2.data());
-            return regs_.pdr2.data();
 
         default: return 0;
     }
@@ -1077,27 +1086,6 @@ void Smpc::initializeRegisterNameMap() {
     addToRegisterNameMap(port_data_register_2, "PDR2");
     addToRegisterNameMap(io_select_register, "IOSEL");
     addToRegisterNameMap(external_latch_register, "EXLE");
-}
-
-void Smpc::setTestSwitch() {
-    // Test switch is active low
-    is_test_switch_set_ = true;
-    if (modules_.context()->hardwareMode() == HardwareMode::stv) { regs_.pdr2.clr(SmpcRegs::Pdr::test_sw); }
-}
-void Smpc::setServiceSwitch() {
-    // Service switch is active low
-    is_service_switch_set_ = true;
-    if (modules_.context()->hardwareMode() == HardwareMode::stv) { regs_.pdr2.clr(SmpcRegs::Pdr::serv_sw); }
-}
-void Smpc::clearStvSwitchs() {
-    is_test_switch_set_    = false;
-    is_service_switch_set_ = false;
-
-    // Rebuild the PDR2 pull-ups each frame : all pins read high except the sound
-    // status bit (bit 4, active low) and the pressed switches (cleared by setTestSwitch/setServiceSwitch).
-    auto pdr2 = u8{};
-    if (is_sound_on_) { pdr2 |= 0x10; }
-    regs_.pdr2.upd(SmpcRegs::Pdr::pdr(~pdr2));
 }
 
 auto getKeyName(const PeripheralKey pk) -> std::string { return keyboard_layout.at(pk); }
