@@ -16,12 +16,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	log.h
-///
-/// \brief	Declares the static Log class.
-///
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the static Log class.
 
 #pragma once
 
@@ -44,24 +39,14 @@ namespace excpt = saturnin::exception;
 
 namespace saturnin::core {
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum   LogLevel
-///
-/// \brief  Log level values.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Log level values.
 enum class LogLevel {
-    info,  ///< Info, minimal logging.
-    debug, ///< Debug, full log.
-    off    ///< Logging is disabled.
+    info,  // Info, minimal logging.
+    debug, // Debug, full log.
+    off    // Logging is disabled.
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum   Logger
-///
-/// \brief  Values that represent the various loggers.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Values that represent the various loggers.
 enum class Logger {
     cdrom,
     config,
@@ -81,21 +66,12 @@ enum class Logger {
     test
 };
 
-using MapLogger     = std::map<std::string, std::shared_ptr<spdlog::logger>>; ///< MapLogger alias definition.
-using MapLoggerName = std::map<const Logger, const std::string>;              ///< MapLoggerName alias definition.
+using MapLogger     = std::map<std::string, std::shared_ptr<spdlog::logger>>; // MapLogger alias definition.
+using MapLoggerName = std::map<const Logger, const std::string>;              // MapLoggerName alias definition.
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class  Log
-///
-/// \brief  Handles logging in the emulator. Spdlog wrapper.
-///
-/// \author Runik
-/// \date   21/06/2018
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Handles logging in the emulator. Spdlog wrapper.
 class Log {
   public:
-    //@{
     // Constructors / Destructors
     Log()                                = delete;
     Log(const Log&)                      = delete;
@@ -103,47 +79,14 @@ class Log {
     auto operator=(const Log&) & -> Log& = delete;
     auto operator=(Log&&) & -> Log&      = delete;
     ~Log()                               = delete;
-    //@}
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Log::initialize() -> bool;
-    ///
-    /// \brief  Initializes various logs used in Saturnin.
-    ///
-    /// \author Runik
-    /// \date   08/02/2018
-    ///
-    /// \return True if initialization is successful.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes various logs used in Saturnin.
     static auto initialize() -> bool;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Log::shutdown();
-    ///
-    /// \brief  Shuts down this and frees any resources it is using
-    ///
-    /// \author Runik
-    /// \date   01/10/2021
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Shuts down this and frees any resources it is using
     static void shutdown();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template <typename... Args> static inline void Log::error(std::string_view logger_name, const std::string& value,
-    /// const Args&... args)
-    ///
-    /// \brief  writes an error message to the specified logger.
-    ///
-    /// \author Runik
-    /// \date   08/02/2018
-    ///
-    /// \tparam Args    Template arguments.
-    /// \param  logger  Type of the logger.
-    /// \param  value       Text to write.
-    /// \param  args        Variable arguments for formatting.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // writes an error message to the specified logger.
     template<typename... Args>
     static inline void error(const Logger logger, std::string_view value, const Args&... args) {
         try {
@@ -159,21 +102,7 @@ class Log {
         } catch (const std::runtime_error& e) { loggers_.at("console")->warn(e.what()); }
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template <typename... Args> static inline void Log::error(std::string_view logger_name, const std::string& value,
-    /// const Args&... args)
-    ///
-    /// \brief  writes an error message to the specified logger and throws.
-    ///
-    /// \author Runik
-    /// \date   01/03/2023
-    ///
-    /// \tparam Args    Template arguments.
-    /// \param  logger  Type of the logger.
-    /// \param  value       Text to write.
-    /// \param  args        Variable arguments for formatting.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // writes an error message to the specified logger and throws.
     template<typename... Args>
     [[noreturn]] static inline void exception(const Logger logger, std::string_view value, const Args&... args) {
         try {
@@ -215,21 +144,7 @@ class Log {
         }
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template <typename... Args> static inline void Log::warning(std::string_view logger_name, const std::string&
-    /// value, const Args&... args)
-    ///
-    /// \brief  Writes a warning message to the specified logger.
-    ///
-    /// \author Runik
-    /// \date   08/02/2018
-    ///
-    /// \tparam Args    Template arguments.
-    /// \param  logger  Type of the logger.
-    /// \param  value       Text to write.
-    /// \param  args        Variable arguments for formatting.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Writes a warning message to the specified logger.
     template<typename... Args>
     static inline void warning(const Logger logger, std::string_view value, const Args&... args) {
         try {
@@ -244,78 +159,27 @@ class Log {
         } catch (const std::runtime_error& e) { loggers_.at("console")->warn(e.what()); }
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template <typename... Args> static inline void Log::info(const std::string& logger_name, const std::string& value,
-    /// const Args&... args)
-    ///
-    /// \brief  Writes an info message to the specified logger.
-    ///
-    /// \author Runik
-    /// \date   08/02/2018
-    ///
-    /// \tparam Args    Template arguments.
-    /// \param  logger  Type of the logger.
-    /// \param  value       Text to write.
-    /// \param  args        Variable arguments for formatting.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Writes an info message to the specified logger.
     template<typename... Args>
     static inline void info(const Logger logger, std::string_view value, const Args&... args) {
         const auto& logger_name = loggers_names_[logger];
         if (loggerExists(logger_name)) { loggers_.at(logger_name)->info(fmt::runtime(value), args...); }
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template <typename... Args> static inline void Log::debug(const std::string& logger_name, const std::string&
-    /// value, const Args&... args)
-    ///
-    /// \brief  Writes a debug message to the specified logger.
-    ///
-    /// \author Runik
-    /// \date   08/02/2018
-    ///
-    /// \tparam Args    Template arguments.
-    /// \param  logger  Type of the logger.
-    /// \param  value       Text to write.
-    /// \param  args        Variable arguments for formatting.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Writes a debug message to the specified logger.
     template<typename... Args>
     static inline void debug(const Logger logger, std::string_view value, const Args&... args) {
         const auto& logger_name = loggers_names_[logger];
         if (loggerExists(logger_name)) { loggers_.at(logger_name)->debug(fmt::runtime(value), args...); }
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template<typename... Args> static inline void Log::unimplemented(const std::string& value, const Args&... args)
-    ///
-    /// \brief  Writes a debug message to the unimplemented logger.
-    ///
-    /// \tparam Args    Type of the arguments.
-    /// \param  value   The value.
-    /// \param  args    Variable arguments providing the arguments.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Writes a debug message to the unimplemented logger.
     template<typename... Args>
     static inline void unimplemented(const std::string& value, const Args&... args) {
         debug(Logger::unimplemented, value, args...);
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static inline auto Log::loggerExists(const std::string& logger_name) -> bool
-    ///
-    /// \brief  Queries if a given logger exists.
-    ///
-    /// \author Runik
-    /// \date   08/02/2018
-    ///
-    /// \exception  std::runtime_error  Raised when a runtime error condition occurs.
-    ///
-    /// \param  logger_name Name of the logger.
-    ///
-    /// \return True if the logger exists.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Queries if a given logger exists.
     static inline auto loggerExists(const std::string& logger_name) -> bool {
         if (loggers_.count(logger_name) == 0) {
             const auto error = utilities::format(tr("Log '{0}' is not defined !"), logger_name);
@@ -324,139 +188,39 @@ class Log {
         return true;
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Log::createFileSink(const std::string& logger_path) ->
-    /// std::shared_ptr<spdlog::sinks::basic_file_sink_mt>;
-    ///
-    /// \brief  Creates a file sink.
-    ///
-    /// \author Runik
-    /// \date   08/02/2018
-    ///
-    /// \param  logger_path Full pathname of the logger file.
-    ///
-    /// \return Sink linked to the logger file.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Creates a file sink.
     static auto createFileSink(const std::string& logger_path) -> std::shared_ptr<spdlog::sinks::basic_file_sink_mt>;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Log::createConsoleSink() ->std::shared_ptr<spdlog::sinks::wincolor_stdout_sink_mt>;
-    ///
-    /// \brief  Creates a color console sink.
-    ///
-    /// \author Runik
-    /// \date   30/06/2018
-    ///
-    /// \return Sink linked to the color console.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Creates a color console sink.
     static auto createConsoleSink() -> std::shared_ptr<spdlog::sinks::wincolor_stdout_sink_mt>;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Log::createRingbufferSink() -> std::shared_ptr<spdlog::sinks::ringbuffer_sink_mt>;
-    ///
-    /// \brief  Creates ringbuffer sink.
-    ///
-    /// \author Runik
-    /// \date   10/03/2021
-    ///
-    /// \returns    The new ringbuffer sink.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Creates ringbuffer sink.
     static auto createRingbufferSink() -> std::shared_ptr<spdlog::sinks::ringbuffer_sink_mt>;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Log::createLogger(const std::string& logger_name, const
-    /// std::shared_ptr<spdlog::sinks::simple_file_sink_mt>& sink);
-    ///
-    /// \brief  Creates a logger.
-    ///
-    /// \author Runik
-    /// \date   08/02/2018
-    ///
-    /// \param  logger_name Name of the logger.
-    /// \param  sink        The sink.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Creates a logger.
     static void createLogger(const std::string& logger_name, const spdlog::sinks_init_list& sink);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Log::createConsole();
-    ///
-    /// \brief  Creates the console logger. Will be accessible using "console" name.
-    ///
-    /// \author Runik
-    /// \date   23/06/2018
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Creates the console logger. Will be accessible using "console" name.
     static void createConsole();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Log::removeFile(const std::string& path);
-    ///
-    /// \brief  Removes the file if it exists, creates the the directory if it doesn't exist.
-    ///
-    /// \author Runik
-    /// \date   08/02/2018
-    ///
-    /// \param  path    Full pathname of the file.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Removes the file if it exists, creates the the directory if it doesn't exist.
     static void removeFile(const std::string& path);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Log::flush();
-    ///
-    /// \brief  Flushes the log.
-    ///
-    /// \author Runik
-    /// \date   04/12/2019
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Flushes the log.
     static void flush();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Log::dumpBacktraceToConsole();
-    ///
-    /// \brief  Dumps the backtrace to console.
-    ///
-    /// \author Runik
-    /// \date   13/04/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Dumps the backtrace to console.
     static void dumpBacktraceToConsole();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Log::getRingbuffer() -> std::string;
-    ///
-    /// \brief  Gets the ringbuffer content
-    ///
-    /// \author Runik
-    /// \date   11/03/2021
-    ///
-    /// \returns    The ringbuffer content.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets the ringbuffer content
     static auto getRingbuffer() -> std::string;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Log::setLogLevel(const std::string& logger, const LogLevel level);
-    ///
-    /// \brief  Sets log level of the logger passed as parameter.
-    ///
-    /// \author Runik
-    /// \date   12/05/2021
-    ///
-    /// \param  logger  The logger.
-    /// \param  level   The new level.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Sets log level of the logger passed as parameter.
     static void setLogLevel(const std::string& logger, const LogLevel level);
 
   private:
-    static MapLogger                                          loggers_; ///< Map containing all the loggers used in the program
-    static MapLoggerName                                      loggers_names_; ///< Link between logger enumerator and logger name.
-    static std::shared_ptr<spdlog::sinks::ringbuffer_sink_mt> ringbuffer_sink_; ///< The ringbuffer sink
+    static MapLogger                                          loggers_; // Map containing all the loggers used in the program
+    static MapLoggerName                                      loggers_names_; // Link between logger enumerator and logger name.
+    static std::shared_ptr<spdlog::sinks::ringbuffer_sink_mt> ringbuffer_sink_; // The ringbuffer sink
 };
 }; // namespace saturnin::core

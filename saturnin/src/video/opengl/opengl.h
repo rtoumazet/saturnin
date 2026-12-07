@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	opengl.h
-///
-/// \brief	Declares the OpenGl class and related functions.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the OpenGl class and related functions.
 
 #pragma once
 
@@ -109,31 +105,31 @@ struct ScreenResolutions {
 };
 
 struct OpenglTexture {
-    size_t                          key;                 ///< The Saturn texture key.
-    u32                             opengl_id;           ///< Identifier of the OpenGL texture.
-    u16                             texture_array_index; ///< The layer (or index) in the texture array.
-    Size                            size;                ///< Texture size
-    ScreenPos                       pos;                 ///< Position of the texture in the texture atlas.
-    std::vector<TextureCoordinates> coords;              ///< The coordinates of the texture.
+    size_t                          key;                 // The Saturn texture key.
+    u32                             opengl_id;           // Identifier of the OpenGL texture.
+    u16                             texture_array_index; // The layer (or index) in the texture array.
+    Size                            size;                // Texture size
+    ScreenPos                       pos;                 // Position of the texture in the texture atlas.
+    std::vector<TextureCoordinates> coords;              // The coordinates of the texture.
 };
 
 struct PlaneTexture {
-    ScreenOffset                    screen_offset;       ///< The screen offset of the plane
-    u16                             texture_array_index; ///< The index in the texture array.
-    Size                            size;                ///< Texture size
-    ScreenPos                       pos;                 ///< Position of the texture in the texture atlas.
-    std::vector<TextureCoordinates> coords;              ///< The coordinates of the texture.
+    ScreenOffset                    screen_offset;       // The screen offset of the plane
+    u16                             texture_array_index; // The index in the texture array.
+    Size                            size;                // Texture size
+    ScreenPos                       pos;                 // Position of the texture in the texture atlas.
+    std::vector<TextureCoordinates> coords;              // The coordinates of the texture.
 };
 
 // Used to draw different primitives with calls to glDrawRangeElements.
 struct DrawRange {
-    u32        vertex_array_start;  ///< Start position in vertex array.
-    u32        vertex_array_end;    ///< End position in vertex array.
-    u32        indices_nb;          ///< Number of indices to draw.
-    size_t     indices_array_start; ///< Start position in indices array.
-    bool       is_textured;         ///< True if the range must display textured data.
-    DrawType   draw_type;           ///< Type of the draw.
-    gl::GLenum primitive;           ///< The primitive used to draw the indices in the range.
+    u32        vertex_array_start;  // Start position in vertex array.
+    u32        vertex_array_end;    // End position in vertex array.
+    u32        indices_nb;          // Number of indices to draw.
+    size_t     indices_array_start; // Start position in indices array.
+    bool       is_textured;         // True if the range must display textured data.
+    DrawType   draw_type;           // Type of the draw.
+    gl::GLenum primitive;           // The primitive used to draw the indices in the range.
 };
 
 using LayerToTextureArrayIndexes = std::unordered_map<VdpLayer, std::vector<u8>>;

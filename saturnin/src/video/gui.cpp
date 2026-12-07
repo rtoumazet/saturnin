@@ -1159,7 +1159,6 @@ void showDebugSh2Window(core::EmulatorContext& state, bool* opened) {
     ImGui::SameLine(ImGui::GetWindowWidth() / 2);
     {
         // Disassembly
-
         const auto child_size = ImVec2(330, 270);
         ImGui::BeginChild("ChildDisassembly", child_size, true, window_flags);
         ImGui::ChildWindowHeader(tr("Disassembly"));
@@ -1257,7 +1256,6 @@ void showDebugSh2Window(core::EmulatorContext& state, bool* opened) {
 
     {
         // Callstack
-
         const auto child_size = ImVec2(330, 135);
         ImGui::BeginChild("ChildCallstack", child_size, true, window_flags);
         ImGui::ChildWindowHeader(tr("Callstack"));

@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	vdp1.h
-///
-/// \brief	Declares the Vdp1 class and related functions.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the Vdp1 class and related functions.
 
 #pragma once
 
@@ -46,7 +42,6 @@ constexpr auto table_size             = u8{0x20};
 
 class Vdp1 {
   public:
-    //@{
     // Constructors / Destructors
     Vdp1() = delete;
     explicit Vdp1(EmulatorContext* ec) : modules_(ec) {};
@@ -55,28 +50,11 @@ class Vdp1 {
     auto operator=(const Vdp1&) & -> Vdp1& = delete;
     auto operator=(Vdp1&&) & -> Vdp1&      = delete;
     ~Vdp1()                                = default;
-    //@}
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Vdp2::initialize();
-    ///
-    /// \brief  Initializes the VDP1
-    ///
-    /// \author Runik
-    /// \date   15/06/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes the VDP1
     void initialize();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Vdp1::onVblankIn();
-    ///
-    /// \brief  Handles everything that needs to be done on VBlankIn.
-    ///
-    /// \author Runik
-    /// \date   19/02/2021
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Handles everything that needs to be done on VBlankIn.
     void onVblankIn();
 
     template<typename T>
@@ -104,86 +82,25 @@ class Vdp1 {
     // Pointer to the VDP2 module, will be used by VDP1 parts.
     auto vdp2() const -> const Vdp2*;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Vdp1::getColorRamAddressOffset() -> u16
-    ///
-    /// \brief  Gets color ram address offset for the sprites.
-    ///
-    /// \author Runik
-    /// \date   14/05/2021
-    ///
-    /// \returns    The color ram address offset.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets color ram address offset for the sprites.
     auto getColorRamAddressOffset() const -> u16 { return color_ram_address_offset_; }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Vdp1::getTvModeSelectionRegister() const -> TvModeSelection
-    ///
-    /// \brief  Gets TV mode selection register
-    ///
-    /// \author Runik
-    /// \date   04/09/2021
-    ///
-    /// \returns    The TV mode selection register.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets TV mode selection register
     auto getTvModeSelectionRegister() const -> Vdp1Regs::TvmrType { return regs_.tvmr; }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Vdp1::vdp1Parts() const -> const std::vector<Vdp1Part>
-    ///
-    /// \brief  Returns the current VDP1 draw list.
-    ///
-    /// \author Runik
-    /// \date   11/06/2021
-    ///
-    /// \returns    A reference to a const std::vector&lt;Vdp1Part&gt;
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Returns the current VDP1 draw list.
     auto vdp1Parts() const -> std::vector<Vdp1Part>;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Vdp1::vdp1Parts(const u8 priority) const -> const std::vector<Vdp1Part>
-    ///
-    /// \brief  Returns the current VDP1 draw list for given priority.
-    ///
-    /// \author Runik
-    /// \date   20/02/2024
-    ///
-    /// \param      Priority of the parts to return.
-    ///
-    /// \returns    A reference to a const std::vector&lt;Vdp1Part&gt;
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Returns the current VDP1 draw list for given priority.
     auto vdp1Parts(const u8 priority) const -> std::vector<Vdp1Part>;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Vdp1::forEachPart(Fn&& fn) const
-    ///
-    /// \brief  Iterates over every part of the current draw list without copying it.
-    ///
-    /// \author Runik
-    ///
-    /// \param  fn  Callable taking a const Vdp1Part&.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Iterates over every part of the current draw list without copying it.
     template <typename Fn>
     void forEachPart(Fn&& fn) const {
         for (const auto& part : vdp1_parts_) { fn(part); }
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Vdp1::forEachPart(const u8 priority, Fn&& fn) const
-    ///
-    /// \brief  Iterates over the parts of the current draw list matching the given priority.
-    ///
-    /// \author Runik
-    ///
-    /// \param  priority    Priority of the parts to visit.
-    /// \param  fn          Callable taking a const Vdp1Part&.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Iterates over the parts of the current draw list matching the given priority.
     template <typename Fn>
     void forEachPart(const u8 priority, Fn&& fn) const {
         for (const auto& part : vdp1_parts_) {
@@ -191,59 +108,21 @@ class Vdp1 {
         }
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Vdp1::getDebugDrawList() const -> std::vector<std::string>;
-    ///
-    /// \brief  Returns the draw list to be used in the debugger.
-    ///
-    /// \author Runik
-    /// \date   11/06/2021
-    ///
-    /// \returns    The draw list.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Returns the draw list to be used in the debugger.
     auto getDebugDrawList() const -> std::vector<std::string>;
 
   private:
-    /// \name Vdp1 registers accessors
-    //@{
+    // Vdp1 registers accessors
     void               write16(u32 addr, u16 data);
     [[nodiscard]] auto read16(u32 addr) const -> u16;
-    //@}
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Vdp1::intializeFramebuffer() -> bool;
-    ///
-    /// \brief  Initializes the OpenGL framebuffer textures.
-    ///
-    /// \author Runik
-    /// \date   24/06/2020
-    ///
-    /// \returns    True if it succeeds.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes the OpenGL framebuffer textures.
     auto intializeFramebuffer() -> bool;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Vdp1::populateRenderData();
-    ///
-    /// \brief  Populates data from the VDP1 memory before backend rendering.
-    ///
-    /// \author Runik
-    /// \date   29/01/2021
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Populates data from the VDP1 memory before backend rendering.
     void populateRenderData();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Vdp1::updateResolution();
-    ///
-    /// \brief  Updates VDP1 resolution by reading internal registers.
-    ///
-    /// \author Runik
-    /// \date   20/02/2021
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Updates VDP1 resolution by reading internal registers.
     void updateResolution();
 
     EmulatorModules modules_;
@@ -251,12 +130,12 @@ class Vdp1 {
     // VDP1 registers
     Vdp1Regs regs_{};
 
-    std::array<u32, 2> framebuffer_{}; ///< Framebuffers texture id.
+    std::array<u32, 2> framebuffer_{}; // Framebuffers texture id.
 
-    std::vector<Vdp1Part> vdp1_parts_;               ///< Storage of vdp1 rendering parts .
-    u16                   color_ram_address_offset_{}; ///< The color ram address offset.
+    std::vector<Vdp1Part> vdp1_parts_;               // Storage of vdp1 rendering parts .
+    u16                   color_ram_address_offset_{}; // The color ram address offset.
 
-    ColorOffset color_offset_{}; ///< Current color offset configuration for the sprite layer.
+    ColorOffset color_offset_{}; // Current color offset configuration for the sprite layer.
 };
 
 } // namespace saturnin::video

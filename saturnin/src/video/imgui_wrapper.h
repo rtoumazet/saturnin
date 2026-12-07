@@ -16,11 +16,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	imgui_wrapper.h
-///
-/// \brief	Regroups various wrappers for imgui
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Regroups various wrappers for imgui
 
 #pragma once
 
@@ -30,38 +26,10 @@
 
 namespace ImGui {
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn auto Combo(const char* label, int* current_index, std::vector<std::string>& values) -> bool;
-///
-/// \brief  Wrapper for ImGui combos allowing the use of vector of strings
-///
-/// \author Runik
-/// \date   06/09/2018
-///
-/// \param          label       Label of the combo.
-/// \param [in,out] current_index   Current index selected.
-/// \param [in,out] values      Values to display in the combo.
-///
-/// \returns    True if it succeeds.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Wrapper for ImGui combos allowing the use of vector of strings
 auto Combo(const char* label, int* current_index, std::vector<std::string>& values) -> bool;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn auto ListBox(const char* label, int* current_index, std::vector<std::string>& values) -> bool;
-///
-/// \brief  Wrapper for ImGui listboxes allowing the use of vector of strings
-///
-/// \author Runik
-/// \date   06/09/2018
-///
-/// \param          label       Label of the combo.
-/// \param [in,out] current_index   Current index selected.
-/// \param [in,out] values      Values to display in the combo.
-///
-/// \returns    True if it succeeds.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Wrapper for ImGui listboxes allowing the use of vector of strings
 auto ListBox(const char* label, int* current_index, std::vector<std::string>& values) -> bool;
 
 } // namespace ImGui

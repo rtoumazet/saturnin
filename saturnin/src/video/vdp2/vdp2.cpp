@@ -54,7 +54,6 @@ static std::vector<long long> measures;
 //--------------------------------------------------------------------------------------------------------------
 // PUBLIC section
 //--------------------------------------------------------------------------------------------------------------
-
 void Vdp2::initialize() {
     using Tvstat = Vdp2Regs::Tvstat;
 
@@ -162,7 +161,6 @@ void Vdp2::calculateDisplayDuration() {
     // - A full frame vertical resolution is :
     //      - 262.5 lines for NTSC
     //      - 312.5 for PAL
-
     constexpr auto lines_224 = u16{224};
     constexpr auto lines_240 = u16{240};
     constexpr auto lines_256 = u16{256};
@@ -279,7 +277,6 @@ auto Vdp2::getSpritePriority(const u8 register_number) const -> u8 {
         default: core::Log::warning(Logger::vdp2, core::tr("Unknown sprite priority."));
     }
     // NOLINTEND(readability-magic-numbers)
-
     return 0;
 }
 
@@ -390,14 +387,12 @@ auto Vdp2::fps() -> std::string {
 //--------------------------------------------------------------------------------------------------------------
 // PRIVATE section
 //--------------------------------------------------------------------------------------------------------------
-
 auto Vdp2::screenInDebug() const -> ScrollScreen { return screen_in_debug_; }
 void Vdp2::screenInDebug(const ScrollScreen s) { screen_in_debug_ = s; }
 
 //--------------------------------------------------------------------------------------------------------------
 // MISC methods
 //--------------------------------------------------------------------------------------------------------------
-
 void Vdp2::addToRegisterNameMap(const u32 addr, const std::string& name) { address_to_name_.try_emplace(addr, name); }
 
 void Vdp2::initializeRegisterNameMap() {
@@ -842,7 +837,6 @@ void Vdp2::calculateFps() {
 //--------------------------------------------------------------------------------------------------------------
 // Free functions
 //--------------------------------------------------------------------------------------------------------------
-
 auto screenName(const ScrollScreen& ss) -> std::string {
     switch (ss) {
         using enum ScrollScreen;

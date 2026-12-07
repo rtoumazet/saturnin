@@ -50,7 +50,6 @@ void FastInterpreter::addi(Sh2& s, const u32 n, const u32 i) {
 
 void FastInterpreter::addc(Sh2& s, const u32 n, const u32 m) {
     // Rn + Rm + T -> Rn, carry -> T
-
     const auto tmp1 = static_cast<s32>(s.r_[n] + s.r_[m]);
     const auto tmp0 = static_cast<s32>(s.r_[n]);
     s.r_[n]         = tmp1 + (s.regs_.sr >> Sh2Regs::StatusRegister::t_shft);
@@ -64,7 +63,6 @@ void FastInterpreter::addc(Sh2& s, const u32 n, const u32 m) {
 
 void FastInterpreter::addv(Sh2& s, const u32 n, const u32 m) {
     // Rn + Rm -> Rn, overflow -> T
-
     const auto dest = s32{(static_cast<s32>(s.r_[n]) >= 0) ? 0 : 1};
     auto       src  = s32{(static_cast<s32>(s.r_[m]) >= 0) ? 0 : 1};
 
@@ -99,7 +97,6 @@ void FastInterpreter::andi(Sh2& s, const u32 i) {
 
 void FastInterpreter::andm(Sh2& s, const u32 i) {
     //(R0 + GBR) & imm -> (R0 + GBR)
-
     auto temp = u32{s.modules_.memory()->read<u8>(s.gbr_ + s.r_[0])};
     temp &= (0xFF & i);
     s.modules_.memory()->write<u8>(s.gbr_ + s.r_[0], static_cast<u8>(temp));
@@ -110,7 +107,6 @@ void FastInterpreter::andm(Sh2& s, const u32 i) {
 void FastInterpreter::bf(Sh2& s, const u32 d) {
     // If T = 0, disp*2 + PC -> PC
     // If T = 1, nop
-
     if (!s.regs_.sr.any(Sh2Regs::StatusRegister::t)) {
         auto disp = static_cast<s32>(static_cast<s8>(d));
 
@@ -126,7 +122,6 @@ void FastInterpreter::bfs(Sh2& s, const u32 d) {
     // If T=0, disp*2 + PC -> PC
     // If T=1, nop
     // Modified using SH4 manual
-
     if (!s.regs_.sr.any(Sh2Regs::StatusRegister::t)) {
         auto disp = static_cast<s32>(static_cast<s8>(d));
 
@@ -143,7 +138,6 @@ void FastInterpreter::bfs(Sh2& s, const u32 d) {
 void FastInterpreter::bra(Sh2& s, const u32 d) {
     // disp*2 + PC -> PC
     // Modified using SH4 manual
-
     auto disp = u32{d};
     if ((d & sign_bit_12_mask) != 0) { disp = 0xFFFFF000 | d; }
 
@@ -168,7 +162,6 @@ void FastInterpreter::braf(Sh2& s, const u32 m) {
 void FastInterpreter::bsr(Sh2& s, const u32 d) {
     // PC -> PR, disp*2 + PC -> PC
     // Modified using SH4 manual + correction
-
     auto disp = u32{d};
     if ((d & sign_bit_12_mask) != 0) { disp = 0xFFFFF000 | d; }
 
@@ -185,7 +178,6 @@ void FastInterpreter::bsrf(Sh2& s, const u32 m) {
     // PC -> PR, Rm + PC -> PC
     // Modified using SH4 manual + correction
     // Registers save for the delay slot
-
     s.pr_ = s.pc_ + 4;
 
     const auto old_pc = u32{s.pc_};
@@ -200,7 +192,6 @@ void FastInterpreter::bsrf(Sh2& s, const u32 m) {
 void FastInterpreter::bt(Sh2& s, const u32 d) {
     // If T=1, disp*2 + PC -> PC;
     // If T=0=, nop
-
     if (s.regs_.sr.any(Sh2Regs::StatusRegister::t)) {
         auto disp         = static_cast<s32>(static_cast<s8>(d));
         s.pc_             = s.pc_ + (disp << 1) + 4;
@@ -304,7 +295,6 @@ void FastInterpreter::cmppz(Sh2& s, const u32 n) {
 
 void FastInterpreter::cmpstr(Sh2& s, const u32 n, const u32 m) {
     // If one byte of Rn = one byte of Rm then T=1
-
     auto rm = u32{s.r_[n]};
     auto rn = u32{s.r_[m]};
 
@@ -319,7 +309,6 @@ void FastInterpreter::cmpstr(Sh2& s, const u32 n, const u32 m) {
 
 void FastInterpreter::cmpim(Sh2& s, const u32 i) {
     // ex: If R0 = imm, T=1
-
     auto imm = static_cast<s32>(static_cast<s8>(i));
     (s.r_[0] == imm) ? s.regs_.sr.set(Sh2Regs::StatusRegister::t) : s.regs_.sr.clr(Sh2Regs::StatusRegister::t);
 
@@ -484,7 +473,6 @@ void FastInterpreter::extuw(Sh2& s, const u32 n, const u32 m) {
 void FastInterpreter::jmp(Sh2& s, const u32 m) {
     // Rm -> PC
     // Arranged and fixed using SH4 manual
-
     const auto old_r = u32{s.r_[m]};
     delaySlot(s, s.pc_ + 2);
 
@@ -495,7 +483,6 @@ void FastInterpreter::jmp(Sh2& s, const u32 m) {
 void FastInterpreter::jsr(Sh2& s, const u32 m) {
     // PC -> PR, Rm -> PC
     // Arranged and fixed using SH4 manual
-
     const auto old_r = u32{s.r_[m]};
     s.pr_            = s.pc_ + 4;
     delaySlot(s, s.pc_ + 2);
@@ -611,7 +598,6 @@ void FastInterpreter::ldsmpr(Sh2& s, const u32 m) {
 void FastInterpreter::mac(Sh2& s, const u32 n, const u32 m) {
     // Signed operation, (Rn)*(Rm) + MAC -> MAC
     // Arranged using SH4 manual
-
     const auto src_n = static_cast<s64>(static_cast<s32>(s.modules_.memory()->read<u32>(s.r_[n])));
     s.r_[n] += 4;
     const auto src_m = static_cast<s64>(static_cast<s32>(s.modules_.memory()->read<u32>(s.r_[m])));
@@ -638,7 +624,6 @@ void FastInterpreter::mac(Sh2& s, const u32 n, const u32 m) {
 void FastInterpreter::macw(Sh2& s, const u32 n, const u32 m) {
     // Signed operation, (Rn) * (Rm) + MAC -> MAC
     // Arranged using SH4 manual
-
     const auto src_n = static_cast<s64>(static_cast<s32>(s.modules_.memory()->read<u32>(s.r_[n])));
     s.r_[n] += 2;
     const auto src_m = static_cast<s64>(static_cast<s32>(s.modules_.memory()->read<u32>(s.r_[m])));
@@ -1285,7 +1270,6 @@ void FastInterpreter::sleep(Sh2& s) {
     // It'll involve waiting until an interrupt is fired up
     // Fixing needs some more researches on the Power Down Mode
     // Maybe a SH2 boolean to update ?
-
     if (s.is_nmi_registered_) {
         s.sendInterrupt(is::nmi);
         s.is_nmi_registered_ = false;
@@ -1543,7 +1527,6 @@ void FastInterpreter::execute(Sh2& s) {
         using enum core::DebugStatus;
         // case step_over: {
         //     if (!calls_subroutine_lut[s.current_opcode_]) {
-        //         //
         //         s.modules_.context()->debugStatus(core::DebugStatus::paused);
         //     } else {
         //         s.modules_.context()->debugStatus(core::DebugStatus::wait_end_of_routine);
@@ -1583,11 +1566,9 @@ void FastInterpreter::delaySlot(Sh2& s, const u32 addr) {
     // else
     //		Slot instruction execution
     // end
-
     auto current_inst_cycles = u32{s.cycles_elapsed_}; // We musn't forget the DS instruction count
     if (addr != ignored_delay_slot_address) { // Delay slot isn't detected after the Power On Reset (to prevent the "illegal
                                               // instruction slot")
-
         s.current_opcode_ = s.modules_.memory()->read<u16>(addr);
 
         if (isInstructionIllegal(s.current_opcode_)) {

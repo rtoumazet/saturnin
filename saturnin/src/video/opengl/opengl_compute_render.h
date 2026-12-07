@@ -38,21 +38,15 @@ struct GpuVertex {
 struct GpuPart {
     u32 first;
     u32 count;
-    u32 flags; ///< bit0: textured, bits1-2: primitive kind (0 polygon, 1 polyline, 2 line).
+    u32 flags; // bit0: textured, bits1-2: primitive kind (0 polygon, 1 polyline, 2 line).
     u32 pad;
-    float bounds[4]; ///< min_x, min_y, max_x, max_y in framebuffer pixel coordinates.
+    float bounds[4]; // min_x, min_y, max_x, max_y in framebuffer pixel coordinates.
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class	OpenglComputeRender
-///
-/// \brief	OpenGL 4.3 compute-shader backend.
-///
-/// Reuses every non-raster stage of OpenglRender (parts list, pre/post render, display, GUI) and
-/// replaces only the polygon draw path: the parts list is flattened into SSBOs and rasterized by a
-/// single compute dispatch writing straight into the target image.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// OpenGL 4.3 compute-shader backend.
+// Reuses every non-raster stage of OpenglRender (parts list, pre/post render, display, GUI) and
+// replaces only the polygon draw path: the parts list is flattened into SSBOs and rasterized by a
+// single compute dispatch writing straight into the target image.
 class OpenglComputeRender final : public OpenglRender {
   public:
     explicit OpenglComputeRender(Opengl* opengl) : OpenglRender(opengl) {};

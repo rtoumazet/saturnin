@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	memory.h
-///
-/// \brief	Declares the memory class and the memory handlers.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the memory class and the memory handlers.
 
 #pragma once
 
@@ -54,12 +50,7 @@ using AreaMask = std::optional<std::tuple<u8*, u32>>; // pointer to area data, d
 
 static auto stv_protection_offset = u32{};
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum   StvIOPort
-///
-/// \brief  Values of the ST-V IO port for players.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Values of the ST-V IO port for players.
 enum class StvIOPort {
     button_1 = 0x01,
     button_2 = 0x02,
@@ -80,52 +71,42 @@ enum class StvIOPort {
     port_d = 0x3
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum	RomType
-///
-/// \brief	ROM type.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// ROM type.
 enum class RomType {
-    program, ///< Program ROM.
-    graphic, ///< Graphic ROM.
-    bios     ///< Bios.
+    program, // Program ROM.
+    graphic, // Graphic ROM.
+    bios     // Bios.
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum	RomLoad
-///
-/// \brief	Way ROM data is loaded.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Way ROM data is loaded.
 enum class RomLoad {
-    not_interleaved, ///< Data loaded sequentially.
-    odd_interleaved, ///< Data loaded on odd bytes.
-    even_interleaved ///< Data loaded on even bytes.
+    not_interleaved, // Data loaded sequentially.
+    odd_interleaved, // Data loaded on odd bytes.
+    even_interleaved // Data loaded on even bytes.
 };
 
 enum class MemoryMapArea {
-    rom,                 ///< ROM
-    smpc,                ///< SMPC
-    backup_ram,          ///< Backup RAM
-    workram_low,         ///< Workram low
-    stv_io,              ///< ST-V IO ports
-    cart,                ///< Cartridge
-    cd_block,            ///< Cd block
-    scsp,                ///< SCSP
-    vdp1_ram,            ///< VDP1 RAM
-    vdp1_framebuffer,    ///< VDP1 framebuffer
-    vdp1_registers,      ///< VDP1 registers
-    vdp2_video_ram,      ///< VDP2 video RAM
-    vdp2_color_ram,      ///< VDP2 color RAM
-    vdp2_registers,      ///< VDP2 registers
-    scu,                 ///< SCU
-    workram_high,        ///< Workram high
-    master_frt,          ///< Master FRT
-    slave_frt,           ///< Slave FRT
-    sh2_registers,       ///< SH2 registers
-    sh2_cache_addresses, ///< SH2 cache addresses
-    sh2_cache_data       ///< SH2 cache data
+    rom,                 // ROM
+    smpc,                // SMPC
+    backup_ram,          // Backup RAM
+    workram_low,         // Workram low
+    stv_io,              // ST-V IO ports
+    cart,                // Cartridge
+    cd_block,            // Cd block
+    scsp,                // SCSP
+    vdp1_ram,            // VDP1 RAM
+    vdp1_framebuffer,    // VDP1 framebuffer
+    vdp1_registers,      // VDP1 registers
+    vdp2_video_ram,      // VDP2 video RAM
+    vdp2_color_ram,      // VDP2 color RAM
+    vdp2_registers,      // VDP2 registers
+    scu,                 // SCU
+    workram_high,        // Workram high
+    master_frt,          // Master FRT
+    slave_frt,           // Slave FRT
+    sh2_registers,       // SH2 registers
+    sh2_cache_addresses, // SH2 cache addresses
+    sh2_cache_data       // SH2 cache data
 };
 
 constexpr auto dummy_area         = AddressRange{0x00000000, 0xFFFFFFFF};
@@ -183,21 +164,12 @@ struct BinaryFileConfiguration {
 
 // namespace
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class  Memory
-///
-/// \brief  Encapsulates Saturn memory map and related methods.
-///
-/// \author Runik
-/// \date   07/06/2018
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Encapsulates Saturn memory map and related methods.
 class Memory {
   public:
-    using MapArea = std::map<const MemoryMapArea, const std::string>; ///< MapArea alias definition.
-    MapArea memory_map_; ///< Link between MemoryMapArea enumerators and string values.
+    using MapArea = std::map<const MemoryMapArea, const std::string>; // MapArea alias definition.
+    MapArea memory_map_; // Link between MemoryMapArea enumerators and string values.
 
-    //@{
     // Constructors / Destructors
     Memory() = delete;
     explicit Memory(EmulatorContext* ec) : modules_(ec) {};
@@ -206,11 +178,9 @@ class Memory {
     auto operator=(const Memory&) & -> Memory& = delete;
     auto operator=(Memory&&) & -> Memory&      = delete;
     ~Memory()                                  = default;
-    //@}
 
-    /// \name Memory handlers functions typedefs
-    /// std::function is not used here, as it implies a huge performance hit during execution
-    //@{
+    // Memory handlers functions typedefs
+    // std::function is not used here, as it implies a huge performance hit during execution
     template<typename R, typename... ARGS>
     using function = R (*)(ARGS...);
     template<typename T>
@@ -225,102 +195,50 @@ class Memory {
     using ReadHandler = ReadHandlerType<ReadType<T>>;
     template<typename T>
     using WriteHandler = WriteHandlerType<WriteType<T>>;
-    //@}
 
-    /// \name Saturn memory map definition.
-    ///
+    // Saturn memory map definition.
+    std::array<u8, workram_low_size>      workram_low_;      // low workram (1MB).
+    std::array<u8, workram_high_size>     workram_high_;     // high workram (1MB).
+    std::array<u8, rom_size>              rom_;              // ROM (512KB).
+    std::array<u8, smpc_size>             smpc_;             // SMPC (128B).
+    std::array<u8, backup_ram_size>       backup_ram_;       // Backup RAM (64KB).
+    std::array<u8, scu_size>              scu_;              // SCU (208B)
+    std::array<u8, vdp2_vram_size>        vdp2_vram_;        // VDP2 video RAM (512KB)
+    std::array<u8, vdp2_cram_size>        vdp2_cram_;        // VDP2 color RAM (4KB).
+    std::array<u8, vdp2_registers_size>   vdp2_registers_;   // VDP2 registers (512B).
+    std::array<u8, vdp1_vram_size>        vdp1_vram_;        // VDP1 video RAM (512KB).
+    std::array<u8, vdp1_framebuffer_size> vdp1_framebuffer_; // VDP1 framebuffer (256KB).
+    std::array<u8, vdp1_registers_size>   vdp1_registers_;   // VDP1 registers (24B).
+    std::array<u8, sound_ram_size>        sound_ram_;        // Sound RAM (1MB).
+    std::array<u8, stv_io_size>           stv_io_;           // STV I/O (256B).
+    std::array<u8, cart_size>             cart_;             // Cart (50MB).
+    // std::array <u8, 0x400>     cache_addresses_;  // Cache addresses (1KB).
+    // std::array <u8, 0x1000>    cache_data_;       // Cache data (4KB).
+    HardwareMode HardwareMode_{HardwareMode::saturn}; // Current hardware mode
 
-    std::array<u8, workram_low_size>      workram_low_;      ///< low workram (1MB).
-    std::array<u8, workram_high_size>     workram_high_;     ///< high workram (1MB).
-    std::array<u8, rom_size>              rom_;              ///< ROM (512KB).
-    std::array<u8, smpc_size>             smpc_;             ///< SMPC (128B).
-    std::array<u8, backup_ram_size>       backup_ram_;       ///< Backup RAM (64KB).
-    std::array<u8, scu_size>              scu_;              ///< SCU (208B)
-    std::array<u8, vdp2_vram_size>        vdp2_vram_;        ///< VDP2 video RAM (512KB)
-    std::array<u8, vdp2_cram_size>        vdp2_cram_;        ///< VDP2 color RAM (4KB).
-    std::array<u8, vdp2_registers_size>   vdp2_registers_;   ///< VDP2 registers (512B).
-    std::array<u8, vdp1_vram_size>        vdp1_vram_;        ///< VDP1 video RAM (512KB).
-    std::array<u8, vdp1_framebuffer_size> vdp1_framebuffer_; ///< VDP1 framebuffer (256KB).
-    std::array<u8, vdp1_registers_size>   vdp1_registers_;   ///< VDP1 registers (24B).
-    std::array<u8, sound_ram_size>        sound_ram_;        ///< Sound RAM (1MB).
-    std::array<u8, stv_io_size>           stv_io_;           ///< STV I/O (256B).
-    std::array<u8, cart_size>             cart_;             ///< Cart (50MB).
-    // std::array <u8, 0x400>     cache_addresses_;  ///< Cache addresses (1KB).
-    // std::array <u8, 0x1000>    cache_data_;       ///< Cache data (4KB).
-
-    HardwareMode HardwareMode_{HardwareMode::saturn}; ///< Current hardware mode
-
-    bool was_vdp2_cram_accessed_{false}; ///< true when VDP2 color ram was accessed
+    bool was_vdp2_cram_accessed_{false}; // true when VDP2 color ram was accessed
     std::array<bool, vdp2_vram_size / vdp2_minimum_page_size>
-        was_vdp2_page_accessed_; ///< True when a specific VDP2 page was accessed.
+        was_vdp2_page_accessed_; // True when a specific VDP2 page was accessed.
     std::array<bool, vdp2_vram_size / vdp2_minimum_bitmap_size>
-        was_vdp2_bitmap_accessed_; ///< True when a specific VDP2 bitmap was accessed.
+        was_vdp2_bitmap_accessed_; // True when a specific VDP2 bitmap was accessed.
 
-    sh2::Sh2Type sh2_in_operation_; ///< Which SH2 is in operation
-    // bool interrupt_signal_is_sent_from_master_sh2_{ false }; ///< InterruptCapture signal sent to the slave SH2 (minit)
-    // bool interrupt_signal_is_sent_from_slave_sh2_{ false }; ///< InterruptCapture signal sent to the master SH2 (sinit)
+    sh2::Sh2Type sh2_in_operation_; // Which SH2 is in operation
+    // bool interrupt_signal_is_sent_from_master_sh2_{ false }; // InterruptCapture signal sent to the slave SH2 (minit)
+    // bool interrupt_signal_is_sent_from_slave_sh2_{ false }; // InterruptCapture signal sent to the master SH2 (sinit)
 
-    ///@{
-    /// Accessors / Mutators
+    // Accessors / Mutators
     void selectedStvGame(const StvGameConfiguration game) { selected_stv_game_ = game; };
     auto selectedStvGame() const -> StvGameConfiguration { return selected_stv_game_; };
     void selectedBinaryFile(const BinaryFileConfiguration& file) { selected_binary_file_ = file; }
     auto selectedBinaryFile() const -> BinaryFileConfiguration { return selected_binary_file_; }
-    ///@}
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	auto Memory::runBinaryFile(const BinaryFileConfiguration& file) -> bool;
-    ///
-    /// \brief	Loads the specified Saturn binary file.
-    ///
-    /// \author	Runik
-    /// \date	12/08/2021
-    ///
-    /// \param 	file	Configuration of the file to run.
-    ///
-    /// \return True if it succeeds.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Loads the specified Saturn binary file.
     auto loadBinaryFile(const BinaryFileConfiguration& file) -> bool;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Memory::loadBios(saturnin::core::HardwareMode mode);
-    ///
-    /// \brief  Loads the BIOS into memory.
-    ///
-    /// \author Runik
-    /// \date   18/06/2018
-    ///
-    /// \param  mode    Hardware mode of the bios to load (Saturn/ST-V).
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Loads the BIOS into memory.
     void loadBios(saturnin::core::HardwareMode mode);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Memory::loadRom(   const std::string& zip_name,
-    ///                             const std::string& file_name,
-    ///                             u8* destination,
-    ///                             const u32 size,
-    ///                             const RomLoad RomLoad,
-    ///                             const u8 times_mirrored,
-    ///                             const RomType RomType) -> bool;
-    ///
-    /// \brief  Loads a ST-V rom from a zip file in memory (cart area).
-    ///
-    /// \author Runik
-    /// \date   21/08/2018
-    ///
-    /// \param          zip_name        Name of the zip file container.
-    /// \param          file_name       Filename inside the zip to load.
-    /// \param [in,out] destination     If non-null, destination of the file content.
-    /// \param          size            Size of data to load.
-    /// \param          RomLoad        Type of loading used (non interleaved, odd interleaved or even interleaved).
-    /// \param          times_mirrored  Number of times the data has to be mirrored after the initial loading.
-    /// \param          RomType        Rom type (bios, program or graphic).
-    ///
-    /// \return True if it succeeds.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Loads a ST-V rom from a zip file in memory (cart area).
     auto loadRom(const std::string& zip_name,
                  const std::string& file_name,
                  u8*                destination,
@@ -329,30 +247,10 @@ class Memory {
                  u8                 times_mirrored,
                  RomType            RomType) -> bool;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	auto Memory::loadStvGame(const StvGameConfiguration& game) -> bool;
-    ///
-    /// \brief	Loads a ST-V game into the cart area.
-    ///
-    /// \author	Runik
-    /// \date	28/08/2018
-    ///
-    /// \param 	game	The configuration of the game to load.
-    ///
-    /// \returns	True if the game is loaded.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Loads a ST-V game into the cart area.
     auto loadStvGame(const StvGameConfiguration& game) -> bool;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Memory::swapCartArea();
-    ///
-    /// \brief  Swaps data in the cart area if needed.
-    ///
-    /// \author Runik
-    /// \date   30/08/2018
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Swaps data in the cart area if needed.
     void swapCartArea();
 
     [[nodiscard]] auto readStvProtection(u32 addr, u32 data) const -> u32;
@@ -361,38 +259,13 @@ class Memory {
 
     [[nodiscard]] auto isStvProtectionEnabled() const -> bool;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template<typename T> auto Memory::read(const u32 addr) -> T
-    ///
-    /// \brief  Saturn memory global read method.
-    ///
-    /// \author Runik
-    /// \date   04/11/2018
-    ///
-    /// \tparam T   Generic type parameter.
-    /// \param  addr    Address to read in the memory map.
-    ///
-    /// \return Data read.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Saturn memory global read method.
     template<typename T>
     auto read(const u32 addr) -> T {
         auto& handler = std::get<ReadHandler<T>&>(std::tie(read_8_handler_, read_16_handler_, read_32_handler_));
         return handler[addr >> 16](*this, addr);
     }
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template<typename T> void Memory::write(const u32 addr, const T data);
-    ///
-    /// \brief  Saturn memory global write method.
-    ///
-    /// \author Runik
-    /// \date   04/11/2018
-    ///
-    /// \tparam T       Type of data to write.
-    /// \param  addr    Address to write to in the memory map.
-    /// \param  data    Data to write.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Saturn memory global write method.
     template<typename T>
     void write(const u32 addr, const T data) {
         // if (addr == 0x6000248) DebugBreak();
@@ -400,101 +273,27 @@ class Memory {
         handler[addr >> 16](*this, addr, data);
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	auto Memory::read(const u32 start_addr, const u32 size) -> std::vector<u8>;
-    ///
-    /// \brief	Reads a chunk of data from a memory area.
-    ///
-    /// \author	Runik
-    /// \date	09/02/2024
-    ///
-    /// \param 	start_addr	The start address.
-    /// \param 	size	  	The size to read.
-    ///
-    /// \returns	A vector of u8.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Reads a chunk of data from a memory area.
 
     // auto read(const u32 start_addr, const u32 size) -> std::vector<u8>;
     auto read(const u32 start_addr, const u32 size) -> std::span<u8>;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Memory::sendFrtInterruptToMaster() const;
-    ///
-    /// \brief  Sends a FRT interrupt to the master SH2.
-    ///
-    /// \author Runik
-    /// \date   14/02/2019
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Sends a FRT interrupt to the master SH2.
     void sendFrtInterruptToMaster() const;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Memory::sendFrtInterruptToSlave() const;
-    ///
-    /// \brief  Sends a FRT interrupt to the slave SH2.
-    ///
-    /// \author Runik
-    /// \date   14/02/2019
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Sends a FRT interrupt to the slave SH2.
     void sendFrtInterruptToSlave() const;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Memory::initialize(saturnin::core::HardwareMode mode);
-    ///
-    /// \brief  Initializes the Memory object.
-    ///
-    /// \author Runik
-    /// \date   27/09/2019
-    ///
-    /// \param  mode    Hardware mode (Saturn/ST-V).
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes the Memory object.
     void initialize(saturnin::core::HardwareMode mode);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Memory::getMemoryMapAreaData(MemoryMapArea area) -> std::tuple<u8*, size_t, u32> const;
-    ///
-    /// \brief  Gets data related to the memory memory map area.
-    ///
-    /// \author Runik
-    /// \date   16/04/2020
-    ///
-    /// \param  area    The area to get data from.
-    ///
-    /// \returns    Null if it fails, else the memory area data.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets data related to the memory memory map area.
     [[nodiscard]] auto getMemoryMapAreaData(MemoryMapArea area) -> std::tuple<u8*, size_t, u32> const;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	auto Memory::getAreaData(u32 addr) -> AreaMask
-    ///
-    /// \brief	Gets memory area data for the specified address.
-    ///
-    /// \author	Runik
-    /// \date	12/02/2023
-    ///
-    /// \param 	addr	Address to test.
-    ///
-    /// \returns	The area data.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets memory area data for the specified address.
     auto getAreaData(u32 addr) -> AreaMask;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	void Memory::burstCopy(const u32 source_address, const u32 destination_address, const u32 amount);
-    ///
-    /// \brief	Burst copy from one memory area to another.
-    ///
-    /// \author	Runik
-    /// \date	12/02/2023
-    ///
-    /// \param 	source_address	   	Source address.
-    /// \param 	destination_address	Destination address.
-    /// \param 	amount			   	Amount of data to copy.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Burst copy from one memory area to another.
     void burstCopy(const u32 source_address, const u32 destination_address, const u32 amount);
 
     // template<typename T, typename U, size_t N>
@@ -515,64 +314,22 @@ class Memory {
     //         arr[addr + i] = (value >> (offset - (bits_by_byte * i + bits_by_byte))) & 0xFF;
     //     }
     // }
-
     EmulatorModules modules_;
 
   private:
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Memory::initializeHandlers();
-    ///
-    /// \brief  Initializes all the memory handlers of the memory map.
-    ///
-    /// \author Runik
-    /// \date   09/02/2019
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes all the memory handlers of the memory map.
     void initializeHandlers();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Memory::initializeMemoryMap();
-    ///
-    /// \brief  Initializes the memory map
-    ///
-    /// \author Runik
-    /// \date   17/04/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes the memory map
     void initializeMemoryMap();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	void Memory::installStvBiosBypass();
-    ///
-    /// \brief	Alters ST-V bios data boot faster.
-    ///
-    /// \author	Runik
-    /// \date	10/11/2022
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Alters ST-V bios data boot faster.
     void installStvBiosBypass();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	void Memory::installMinimumBiosRoutines();
-    ///
-    /// \brief	Initializes the BIOS routines by directly copying them in memory.
-    ///
-    /// \author	Runik
-    /// \date	15/01/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes the BIOS routines by directly copying them in memory.
     void installMinimumBiosRoutines();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template<typename T> void Memory::initializeHandler(AddressRange& ar, ReadType<T> func)
-    ///
-    /// \brief  Binds the read function to a memory range in the Saturn memory.
-    ///
-    /// \tparam T   Type of data.
-    /// \param [in,out] ar      Start address.
-    /// \param          func    Function to bind.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Binds the read function to a memory range in the Saturn memory.
     template<typename T>
     void initializeHandler(AddressRange ar, ReadType<T> func) {
         ar.start >>= 16;
@@ -585,16 +342,7 @@ class Memory {
         }
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template<typename T> void Memory::initializeHandler(AddressRange& ar, WriteType<T> func)
-    ///
-    /// \brief  Binds the write function to a memory range in the Saturn memory.
-    ///
-    /// \tparam T   Type of data.
-    /// \param [in,out] ar      Address range.
-    /// \param          func    Function to bind.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Binds the write function to a memory range in the Saturn memory.
     template<typename T>
     void initializeHandler(AddressRange ar, WriteType<T> func) {
         ar.start >>= 16;
@@ -607,94 +355,37 @@ class Memory {
         }
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn template<template<class> class OpType, class... T> auto Memory::initializeHandlers(AddressRange& ar)
-    ///
-    /// \brief  Initializes a group of handlers.
-    ///
-    /// \tparam OpType  Type of the operation type.
-    /// \tparam T       Generic type parameter.
-    /// \param [in,out] ar  The address range.
-    ///
-    /// \returns    An auto.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes a group of handlers.
     template<template<class> class OpType, class... T>
     auto initializeHandlers(const AddressRange& ar) {
         (initializeHandler<T>(ar, OpType<T>{}), ...);
     }
 
-    /// Memory handlers
-    //@{
+    // Memory handlers
     ReadHandler<u8>   read_8_handler_;
     ReadHandler<u16>  read_16_handler_;
     ReadHandler<u32>  read_32_handler_;
     WriteHandler<u8>  write_8_handler_;
     WriteHandler<u16> write_16_handler_;
     WriteHandler<u32> write_32_handler_;
-    //@}
 
     u32 stv_protection_offset_{};
 
-    StvGameConfiguration selected_stv_game_{}; ///< Currently selected ST-V set.
+    StvGameConfiguration selected_stv_game_{}; // Currently selected ST-V set.
 
-    BinaryFileConfiguration selected_binary_file_{}; ///< Currently selected binary file.
+    BinaryFileConfiguration selected_binary_file_{}; // Currently selected binary file.
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn void mirrorData(u8* data, u32 size, u8 times_mirrored, RomLoad RomLoad);
-///
-/// \brief  Mirrors data in memory. Data between 0 and size-1 will mirrored times_mirrored times.
-///
-/// \author Runik
-/// \date   21/08/2018
-///
-/// \param [in,out] data            If non-null, the array containing the data to be mirrored.
-/// \param          size            Size of the data to mirror.
-/// \param          times_mirrored  Number of times the data has to be mirrored.
-/// \param          RomLoad         Type of loading used (non interleaved, odd interleaved or
-///                                 even interleaved).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Mirrors data in memory. Data between 0 and size-1 will mirrored times_mirrored times.
 void mirrorData(u8* data, u32 size, u8 times_mirrored, RomLoad RomLoad);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn auto listAvailableStvGames() -> std::vector<StvGameConfiguration>;
-///
-/// \brief  Returns a vector with valid ST-V games configuration data from the ST-V directory.
-///
-/// \author Runik
-/// \date   04/09/2018
-///
-/// \return Configurations of available ST-V games.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Returns a vector with valid ST-V games configuration data from the ST-V directory.
 auto listAvailableStvGames() -> std::vector<StvGameConfiguration>;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	auto defaultStvGame() -> StvGameConfiguration;
-///
-/// \brief	Returns the default ST-V game configuration.
-///
-/// \author	Runik
-/// \date	04/11/2022
-///
-/// \returns	Default ST-V game Configuration.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Returns the default ST-V game configuration.
 auto defaultStvGame() -> StvGameConfiguration;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	auto defaultBinaryFile() -> BinaryFileConfiguration;
-///
-/// \brief	Returns the default binary file configuration.
-///
-/// \author	Runik
-/// \date	03/02/2023
-///
-/// \returns	Default binary file configuration.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Returns the default binary file configuration.
 auto defaultBinaryFile() -> BinaryFileConfiguration;
 
 // Reads a value from an array. Usage : auto val = read<&lt;u32&gt;(memory, 0);
@@ -709,24 +400,9 @@ auto rawRead(const std::array<U, N>& arr, u32 addr) -> T {
     return return_value;
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn template<typename T, typename U, size_t N> void rawWrite(std::array<U, N>& arr, const u32 addr, const T value)
-///
-/// \brief  Writes a value to an array. Maps 8, 16 and 32 to u8, uint16_t and u32, respectively.
-///         Usage : write<u32>(memory, 0, 0x12345678);
-///         Don't forget to use the related mask against the address value not to be off bounds ...
-///
-/// \author Runik
-/// \date   07/06/2018
-///
-/// \tparam T   Type of data to write.
-/// \tparam U   Type of data stored in the array.
-/// \tparam N   Size of the array.
-/// \param [in,out] arr     The array to write to.
-/// \param          addr    The address to write data to.
-/// \param          value   The value to write.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Writes a value to an array. Maps 8, 16 and 32 to u8, uint16_t and u32, respectively.
+// Usage : write<u32>(memory, 0, 0x12345678);
+// Don't forget to use the related mask against the address value not to be off bounds ...
 template<typename T, typename U, size_t N>
 void rawWrite(std::array<U, N>& arr, const u32 addr, const T value) {
     constexpr u8 bits_by_byte{std::numeric_limits<u8>::digits};
@@ -812,17 +488,7 @@ struct writeSmpc<uint8_t> {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct    readBackupRam
-///
-/// \brief Backup RAM read handler.
-///
-/// \author    Runik
-/// \date  04/11/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Backup RAM read handler.
 template<typename T>
 struct readBackupRam {
     operator Memory::ReadType<T>() const {
@@ -830,17 +496,7 @@ struct readBackupRam {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct    writeBackupRam
-///
-/// \brief Backup RAM write handler.
-///
-/// \author    Runik
-/// \date  04/11/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Backup RAM write handler.
 template<typename T>
 struct writeBackupRam {
     operator Memory::WriteType<T>() const {
@@ -848,17 +504,7 @@ struct writeBackupRam {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct    readWorkramLow
-///
-/// \brief Low workram read handler.
-///
-/// \author    Runik
-/// \date  06/11/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Low workram read handler.
 template<typename T>
 struct readWorkramLow {
     operator Memory::ReadType<T>() const {
@@ -866,17 +512,7 @@ struct readWorkramLow {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct    writeWorkramLow
-///
-/// \brief Low workram write handler.
-///
-/// \author    Runik
-/// \date  06/11/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Low workram write handler.
 template<typename T>
 struct writeWorkramLow {
     operator Memory::WriteType<T>() const {
@@ -884,17 +520,7 @@ struct writeWorkramLow {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn auto readStvIoByte(const Memory& m, const u32 addr) -> u8
-///
-/// \brief  Reads a byte of the Stv i/o board, the input ports being sampled from the input system.
-///
-/// \param  m       The memory.
-/// \param  addr    The address.
-///
-/// \returns    The byte value.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Reads a byte of the Stv i/o board, the input ports being sampled from the input system.
 inline auto readStvIoByte(const Memory& m, const u32 addr) -> u8 {
     auto data = u8{};
     switch (addr & 0xFFFFFF) {
@@ -987,17 +613,7 @@ inline auto readStvIoByte(const Memory& m, const u32 addr) -> u8 {
     return ~data;
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct    readStvIo
-///
-/// \brief Stv i/o read handler.
-///
-/// \author    Runik
-/// \date  22/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Stv i/o read handler.
 template<typename T>
 struct readStvIo {
     operator Memory::ReadType<T>() const {
@@ -1019,17 +635,7 @@ struct readStvIo<u8> {
     operator Memory::ReadType<u8>() const { return readStvIoByte; }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeStvIo
-///
-/// \brief  Stv i/o write handler.
-///
-/// \author Runik
-/// \date   22/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Stv i/o write handler.
 template<typename T>
 struct writeStvIo {
     operator Memory::WriteType<T>() const {
@@ -1037,35 +643,13 @@ struct writeStvIo {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn inline auto calculateRelativeCartAddress(const u32 addr) -> u32
-///
-/// \brief  Calculates the relative cart address from a real address.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \param  addr    The real address.
-///
-/// \return The calculated relative cart address.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Calculates the relative cart address from a real address.
 inline auto calculateRelativeCartAddress(const u32 addr) -> u32 {
     const auto temp = u32{(addr >> 1) & cart_absolute_address};
     return (addr & cart_memory_mask) | temp;
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readCart
-///
-/// \brief  Cart read handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Cart read handler.
 template<typename T>
 struct readCart {
     operator Memory::ReadType<T>() const {
@@ -1092,17 +676,7 @@ struct readCart<u32> {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeCart
-///
-/// \brief  Cart write handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Cart write handler.
 template<typename T>
 struct writeCart {
     operator Memory::WriteType<T>() const {
@@ -1142,16 +716,7 @@ struct readCdBlock {
     operator Memory::ReadType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeCdBlock
-///
-/// \brief  CD block write handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// CD block write handler.
 
 // template<typename T>
 // struct writeCdBlock {
@@ -1166,16 +731,7 @@ struct writeCdBlock {
     operator Memory::WriteType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readScsp
-///
-/// \brief  SCSP read handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// SCSP read handler.
 
 // template<typename T>
 // struct readScsp {
@@ -1190,16 +746,7 @@ struct readScsp {
     operator Memory::ReadType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeScsp
-///
-/// \brief  SCSP write handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// SCSP write handler.
 
 // template<typename T>
 // struct writeScsp {
@@ -1213,17 +760,7 @@ struct writeScsp {
     operator Memory::WriteType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readVdp1Ram
-///
-/// \brief  VDP1 RAM read handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// VDP1 RAM read handler.
 template<typename T>
 struct readVdp1Ram {
     operator Memory::ReadType<T>() const {
@@ -1231,17 +768,7 @@ struct readVdp1Ram {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeVdp1Ram
-///
-/// \brief  VDP1 RAM write handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// VDP1 RAM write handler.
 template<typename T>
 struct writeVdp1Ram {
     operator Memory::WriteType<T>() const {
@@ -1256,17 +783,7 @@ struct writeVdp1Ram {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readVdp1Framebuffer
-///
-/// \brief  VDP1 framebuffer read handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// VDP1 framebuffer read handler.
 template<typename T>
 struct readVdp1Framebuffer {
     operator Memory::ReadType<T>() const {
@@ -1276,17 +793,7 @@ struct readVdp1Framebuffer {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeVdp1Framebuffer
-///
-/// \brief  VDP1 framebuffer write handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// VDP1 framebuffer write handler.
 template<typename T>
 struct writeVdp1Framebuffer {
     operator Memory::WriteType<T>() const {
@@ -1296,16 +803,7 @@ struct writeVdp1Framebuffer {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readVdp1Registers
-///
-/// \brief  VDP1 registers read handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// VDP1 registers read handler.
 
 // template<typename T>
 // struct readVdp1Registers {
@@ -1318,16 +816,7 @@ struct readVdp1Registers {
     operator Memory::ReadType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeVdp1Registers
-///
-/// \brief  VDP1 registers write handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// VDP1 registers write handler.
 
 // template<typename T>
 // struct writeVdp1Registers {
@@ -1340,17 +829,7 @@ struct writeVdp1Registers {
     operator Memory::WriteType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readVdp2Vram
-///
-/// \brief  VDP2 VRAM read handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// VDP2 VRAM read handler.
 template<typename T>
 struct readVdp2Vram {
     operator Memory::ReadType<T>() const {
@@ -1358,17 +837,7 @@ struct readVdp2Vram {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeVdp2Vram
-///
-/// \brief  VDP2 VRAM write handler.
-///
-/// \author Runik
-/// \date   28/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// VDP2 VRAM write handler.
 template<typename T>
 struct writeVdp2Vram {
     operator Memory::WriteType<T>() const {
@@ -1380,17 +849,7 @@ struct writeVdp2Vram {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readVdp2Cram
-///
-/// \brief  VDP2 CRAM read handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// VDP2 CRAM read handler.
 template<typename T>
 struct readVdp2Cram {
     operator Memory::ReadType<T>() const {
@@ -1398,17 +857,7 @@ struct readVdp2Cram {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeVdp2Cram
-///
-/// \brief  VDP2 CRAM write handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// VDP2 CRAM write handler.
 template<typename T>
 struct writeVdp2Cram {
     operator Memory::WriteType<T>() const {
@@ -1419,16 +868,7 @@ struct writeVdp2Cram {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readVdp2Registers
-///
-/// \brief  VDP2 registers read handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// VDP2 registers read handler.
 
 // template<typename T>
 // struct readVdp2Registers {
@@ -1441,16 +881,7 @@ struct readVdp2Registers {
     operator Memory::ReadType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeVdp2Registers
-///
-/// \brief  VDP2 registers read handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// VDP2 registers read handler.
 
 // template<typename T>
 // struct writeVdp2Registers {
@@ -1466,17 +897,7 @@ struct writeVdp2Registers {
     operator Memory::WriteType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readScu
-///
-/// \brief  SCU read handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// SCU read handler.
 template<typename T>
 struct readScu {
     operator Memory::ReadType<T>() const {
@@ -1492,17 +913,7 @@ struct readScu<u32> {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeScu
-///
-/// \brief  SCU write handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// SCU write handler.
 template<typename T>
 struct writeScu {
     operator Memory::WriteType<T>() const {
@@ -1518,17 +929,7 @@ struct writeScu<u32> {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readWorkramHigh
-///
-/// \brief  High workram read handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// High workram read handler.
 template<typename T>
 struct readWorkramHigh {
     operator Memory::ReadType<T>() const {
@@ -1536,17 +937,7 @@ struct readWorkramHigh {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeWorkramHigh
-///
-/// \brief  High workram write handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// High workram write handler.
 template<typename T>
 struct writeWorkramHigh {
     operator Memory::WriteType<T>() const {
@@ -1558,16 +949,7 @@ struct writeWorkramHigh {
 // Checks which SH2 is in operation. Returns true if master SH2 is in operation, false if slave SH2 is in operation.
 auto isMasterSh2InOperation(const Memory& m) -> bool;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readSh2Registers
-///
-/// \brief  SH2 registers read handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// SH2 registers read handler.
 
 // template<typename T>
 // struct readSh2Registers {
@@ -1583,16 +965,7 @@ struct readSh2Registers {
     operator Memory::ReadType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeSh2Registers
-///
-/// \brief SH2 registers write handler.
-///
-/// \author Runik
-/// \date   29/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// SH2 registers write handler.
 
 // template<typename T>
 // struct writeSh2Registers {
@@ -1608,17 +981,7 @@ struct writeSh2Registers {
     operator Memory::WriteType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeMasterSh2Frt
-///
-/// \brief  Master SH2 FRT write handler.
-///
-/// \author Runik
-/// \date   30/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Master SH2 FRT write handler.
 template<typename T>
 struct writeMasterSh2Frt {
     operator Memory::WriteType<T>() const {
@@ -1637,17 +1000,7 @@ struct writeMasterSh2Frt<u16> {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeSlaveSh2Frt
-///
-/// \brief  Slave SH2 FRT write handler.
-///
-/// \author Runik
-/// \date   30/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Slave SH2 FRT write handler.
 template<typename T>
 struct writeSlaveSh2Frt {
     operator Memory::WriteType<T>() const {
@@ -1666,16 +1019,7 @@ struct writeSlaveSh2Frt<u16> {
     }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct	writeCachePurgeArea
-///
-/// \brief	Write to the cache purge area.
-///
-/// \author	Runik
-/// \date	15/02/2023
-///
-/// \tparam	T	Generic type parameter.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Write to the cache purge area.
 
 // template<typename T>
 // struct writeCachePurgeArea {
@@ -1691,16 +1035,7 @@ struct writeCachePurgeArea {
     operator Memory::WriteType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readCacheAdresses
-///
-/// \brief  Cache adresses read handler.
-///
-/// \author Runik
-/// \date   30/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Cache adresses read handler.
 
 // template<typename T>
 // struct readCacheAddresses {
@@ -1716,16 +1051,7 @@ struct readCacheAddresses {
     operator Memory::ReadType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeCacheAddresses
-///
-/// \brief  Cache addresses write handler.
-///
-/// \author Runik
-/// \date   30/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Cache addresses write handler.
 
 // template<typename T>
 // struct writeCacheAddresses {
@@ -1741,16 +1067,7 @@ struct writeCacheAddresses {
     operator Memory::WriteType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct readCacheData
-///
-/// \brief  Cache data read handler.
-///
-/// \author Runik
-/// \date   30/12/2018
-///
-/// \tparam T   type of data to read (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Cache data read handler.
 
 // template<typename T>
 // struct readCacheData {
@@ -1766,16 +1083,7 @@ struct readCacheData {
     operator Memory::ReadType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct writeCacheData
-///
-/// \brief  Cache data write handler.
-///
-/// \author Runik
-/// \date   30/12/2018
-///
-/// \tparam T   type of data to write (u8, u16 or u32).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Cache data write handler.
 
 // template<typename T>
 // struct writeCacheData {
@@ -1791,19 +1099,7 @@ struct writeCacheData {
     operator Memory::WriteType<T>() const;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn inline auto getDirectAddress(AddressRange ar) -> AddressRange;
-///
-/// \brief  Returns the direct address of the address range.
-///
-/// \author Runik
-/// \date   18/04/2020
-///
-/// \param  ar  The address range.
-///
-/// \returns    The direct address.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Returns the direct address of the address range.
 inline auto getDirectAddress(AddressRange ar) -> AddressRange;
 
 } // namespace saturnin::core

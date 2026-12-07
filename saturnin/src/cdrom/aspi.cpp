@@ -28,16 +28,15 @@ namespace saturnin::cdrom {
 HINSTANCE Aspi::hWnAspi32;
 // function<uint32_t(void)>	Aspi::pfGetAspi32SupportInfo;
 // function<uint32_t(LPSRB)>	Aspi::pfSendAspi32Command;
-
 auto Aspi::initialize() -> bool {
-    ////hinstWNASPI32=LoadLibrary("WNASPI32");
+    // hinstWNASPI32=LoadLibrary("WNASPI32");
     // hWnAspi32 = LoadLibrary(L"WNASPI32");
     // if (!hWnAspi32)
     //{
     //    MessageBox(NULL, GetString(L"ASPIMessageDllNotFound").c_str(), GetString(L"ASPIMessageCaption").c_str(), MB_ICONSTOP);
     //    return false;
     //}
-    ////	pfGetASPI32SupportInfo=(unsigned long(_cdecl*)(void))GetProcAddress(hWnAspi32,"GetASPI32SupportInfo");
+    // pfGetASPI32SupportInfo=(unsigned long(_cdecl*)(void))GetProcAddress(hWnAspi32,"GetASPI32SupportInfo");
     // pfGetAspi32SupportInfo = GetProcAddress(hWnAspi32, "GetASPI32SupportInfo");
     // if (pfGetAspi32SupportInfo == NULL)
     //{
@@ -45,8 +44,8 @@ auto Aspi::initialize() -> bool {
     //    MB_ICONSTOP); return false;
     //}
 
-    ////pfSendAspi32Command=(unsigned long (_cdecl*)(LPSRB))GetProcAddress(hWnAspi32,"SendASPI32Command");
-    ////pfSendAspi32Command = (unsigned long (_cdecl*)(LPSRB))GetProcAddress(hWnAspi32,"SendASPI32Command");
+    // pfSendAspi32Command=(unsigned long (_cdecl*)(LPSRB))GetProcAddress(hWnAspi32,"SendASPI32Command");
+    // pfSendAspi32Command = (unsigned long (_cdecl*)(LPSRB))GetProcAddress(hWnAspi32,"SendASPI32Command");
     // pfSendAspi32Command = reinterpret_cast<func>(GetProcAddress(hWnAspi32, "SendASPI32Command"));
     // if (pfSendAspi32Command == NULL)
     //{
@@ -160,11 +159,11 @@ void Aspi::inquiry(ScsiDriveInfo& di) {
     //    wstring temp(v.begin(), v.end()); // putting the buffer in a string
     //    di.name = temp.substr(8, 28); // getting data past null characters
     //}
-    ////delete[] byBuffer;
+    // delete[] byBuffer;
 }
 
 auto Aspi::readSector([[maybe_unused]] const u32& dwFAD, [[maybe_unused]] const s32& iNb) -> std::string {
-    //// CDROM fad
+    // CDROM fad
     // uint32_t dwRealFAD = dwFAD - 150;
     // vector<int8_t> v(2048 * iNb);
 
@@ -280,8 +279,8 @@ void Aspi::resetBus() {
 }
 
 auto Aspi::readToc([[maybe_unused]] const ScsiToc& toc_data) -> bool {
-    ////pLog->CdBlockWrite("Trying to read CD TOC..");
-    ////BYTE TOCBuffer[1024];
+    // pLog->CdBlockWrite("Trying to read CD TOC..");
+    // BYTE TOCBuffer[1024];
     // uint8_t TOCBuffer[1024];
 
     // SRB_ExecSCSICmd srbExec;

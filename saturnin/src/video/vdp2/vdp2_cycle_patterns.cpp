@@ -27,7 +27,6 @@ using core::tr;
 //--------------------------------------------------------------------------------------------------------------
 // VRAM CYCLE PATTERNS methods
 //--------------------------------------------------------------------------------------------------------------
-
 auto Vdp2::isScreenDisplayed(ScrollScreen s) -> bool {
     // First check to ensure scroll screen must be displayed. If the screen cannot display, no vram access will be performed.
 
@@ -42,7 +41,6 @@ auto Vdp2::isScreenDisplayed(ScrollScreen s) -> bool {
     // - TO-T7 in bank VRAM-A0 or VRAM-B0, TO-T7 in bank VRAM-A1 or VRAM-B1 (case where both banks are splitted)
     // - TO-T7 in bank VRAM-A or VRAM-B (case where no bank is splitted)
     // In Hi-Res or Exclusive mode, selectable timing is reduced to T0-T3, the bank access is identical.
-
     using Bgon   = Vdp2Regs::Bgon;
     using Chctla = Vdp2Regs::Chctla;
     using Chctlb = Vdp2Regs::Chctlb;
@@ -657,7 +655,6 @@ auto Vdp2::getVramCharacterPatternDataReads(const VramTiming&                 ba
     // Step 1 : find PND reads for the current command
     const auto pnd = getPatternNameFromCharacterPattern(command);
     // const auto pnd_reads = getVramPatternNameDataReads(bank_a0, bank_a1, bank_b0, bank_b1, pnd);
-
     auto pnd_timing_access = std::array{false, false, false, false, false, false, false, false};
     setPatternNameAccess(bank_a0, pnd, pnd_timing_access);
     setPatternNameAccess(bank_b0, pnd, pnd_timing_access);

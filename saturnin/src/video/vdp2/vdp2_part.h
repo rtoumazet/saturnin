@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	vdp2_part.h
-///
-/// \brief	VDP2 part (cell) definition.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// VDP2 part (cell) definition.
 
 #pragma once
 
@@ -32,19 +28,10 @@ namespace saturnin::video {
 
 struct PatternNameData;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class  Vdp2Part
-///
-/// \brief  Defines a VDP2 part (8*8 pixels).
-///
-/// \author Runik
-/// \date   18/03/2021
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Defines a VDP2 part (8*8 pixels).
 class Vdp2Part {
   public:
-    ///@{
-    /// Constructors / Destructors
+    // Constructors / Destructors
     Vdp2Part() = default;
     Vdp2Part(const PatternNameData& pnd,
              const ScreenPos&       pos,
@@ -64,10 +51,9 @@ class Vdp2Part {
     auto operator=(const Vdp2Part&) & -> Vdp2Part& = default;
     auto operator=(Vdp2Part&&) & -> Vdp2Part&      = default;
     ~Vdp2Part()                                    = default;
-    ///@}
 
-    CommonVdpData common_vdp_data_;        ///< Data shared between different VDP parts.
-    ScreenPos     scroll_screen_pos_{};    ///< Position in the scroll screen.
-    u32           linked_plane_address_{}; ///< Address of the linked plane, used to generate the plane texture while rendering.
+    CommonVdpData common_vdp_data_;        // Data shared between different VDP parts.
+    ScreenPos     scroll_screen_pos_{};    // Position in the scroll screen.
+    u32           linked_plane_address_{}; // Address of the linked plane, used to generate the plane texture while rendering.
 };
 } // namespace saturnin::video

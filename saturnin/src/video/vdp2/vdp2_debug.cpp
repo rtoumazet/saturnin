@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	vdp2_debug.h
-///
-/// \brief	Declares the debug methods of the Vdp2 class.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the debug methods of the Vdp2 class.
 
 #include <saturnin/src/pch.h>
 #include <saturnin/src/utilities.h> // format
@@ -36,7 +32,6 @@ using core::tr;
 //--------------------------------------------------------------------------------------------------------------
 // DEBUG methods
 //--------------------------------------------------------------------------------------------------------------
-
 auto Vdp2::getDebugGlobalMainData() const -> std::vector<LabelValue> {
     using Tvmd = Vdp2Regs::Tvmd;
 

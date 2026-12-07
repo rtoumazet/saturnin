@@ -169,7 +169,6 @@ void Scsp::calculate68KCyclesRatio() {
 extern "C" void m68k_write_memory_8(u32 address, u32 value) {
     address &= sound_ram_mask;
     // if (address == 0x700) __debugbreak();
-
     if (address < sound_ram_upper_boundary) {
         rawWrite<u8>(Scsp::ram(), address ^ 1, value);
     } else if (address >= scsp_registers_start_address) {

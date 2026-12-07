@@ -16,11 +16,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	config.h
-///
-/// \brief	Manages configuration of the emulator.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Manages configuration of the emulator.
 
 #pragma once
 
@@ -107,7 +103,6 @@ using MapRenderer     = std::map<const std::string, const video::RendererType>; 
 // Manages configuration of the emulator.
 class Config {
   public:
-    //@{
     // Constructors / Destructors
     Config() = delete;
     explicit Config(std::string_view configuration_filename);
@@ -116,7 +111,6 @@ class Config {
     auto operator=(const Config&) & -> Config& = delete;
     auto operator=(Config&&) & -> Config&      = delete;
     ~Config()                                  = default;
-    //@}
 
     // Writes the current configuration to the file linked to the object.
     void writeFile();
@@ -381,24 +375,24 @@ class Config {
     // Returns the log level corresponding to the key.
     auto getLogLevel(const std::string& key) -> LogLevel;
 
-    std::string filename_; ///< Name of the configuration file used
+    std::string filename_; // Name of the configuration file used
 
-    libconfig::Config cfg_; ///< Internal configuration object
+    libconfig::Config cfg_; // Internal configuration object
 
-    MapKeys        full_keys_;    ///< Link between access keys enumerators and string keys.
-    MapKeysDefault default_keys_; ///< Link between access keys enumerators and default values.
-    MapRomLoad     rom_load_;     ///< Link between the rom load string value defined in the config file and the RomLoad type.
-    MapRomType     rom_type_;     ///< Link between the rom type string value defined in the config file and the RomType type.
+    MapKeys        full_keys_;    // Link between access keys enumerators and string keys.
+    MapKeysDefault default_keys_; // Link between access keys enumerators and default values.
+    MapRomLoad     rom_load_;     // Link between the rom load string value defined in the config file and the RomLoad type.
+    MapRomType     rom_type_;     // Link between the rom type string value defined in the config file and the RomType type.
     MapHardwareMode
-        hardware_mode_; ///< Link between the hardware mode string value defined in the config file and the HardwareMode type.
-    MapCdromAccess cdrom_access_; ///< Link between the cdrom access method string value defined in the config file and the
-                                  ///< CdromAccessMethod type.
-    MapTvStandard tv_standard_; ///< Link between the tv standard string value defined in the config file and the TvStandard type.
-    MapAreaCode   area_code_;   ///< Link between the area code string value defined in the config file and the AreaCode type.
-    MapPortStatus port_status_; ///< Link between the port status string value defined in the config file and the PortStatus type.
-    MapLogLevel   log_level_;   ///< Link between the log level string value defined in the config file and the LogLevel type.
-    MapSh2Core    sh2_core_;    ///< Link between the sh2 core string value defined in the config file and the Sh2Core type.
-    MapRenderer   renderer_;    ///< Link between the renderer string value defined in the config file and the Renderer type.
+        hardware_mode_; // Link between the hardware mode string value defined in the config file and the HardwareMode type.
+    MapCdromAccess cdrom_access_; // Link between the cdrom access method string value defined in the config file and the
+                                  // < CdromAccessMethod type.
+    MapTvStandard tv_standard_; // Link between the tv standard string value defined in the config file and the TvStandard type.
+    MapAreaCode   area_code_;   // Link between the area code string value defined in the config file and the AreaCode type.
+    MapPortStatus port_status_; // Link between the port status string value defined in the config file and the PortStatus type.
+    MapLogLevel   log_level_;   // Link between the log level string value defined in the config file and the LogLevel type.
+    MapSh2Core    sh2_core_;    // Link between the sh2 core string value defined in the config file and the Sh2Core type.
+    MapRenderer   renderer_;    // Link between the renderer string value defined in the config file and the Renderer type.
 };
 
 }; // namespace saturnin::core

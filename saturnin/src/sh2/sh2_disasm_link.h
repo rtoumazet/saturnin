@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	sh2_disasm_link.h
-///
-/// \brief	Declares the link between a SH2 instruction and its related disassembly function.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the link between a SH2 instruction and its related disassembly function.
 
 #pragma once
 
@@ -32,17 +28,12 @@
 
 namespace saturnin::sh2 {
 
-using DisasmType               = auto (*)(u32 pc, u16 opcode) -> std::string; ///< Type of disassembly functions
+using DisasmType               = auto (*)(u32 pc, u16 opcode) -> std::string; // Type of disassembly functions
 using InstructionsToFuncDisasm = std::unordered_map<Sh2Instruction, DisasmType>;
 
 // clang-format off
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \var inst_to_func
-/// 	   
-/// \brief (Immutable) Link between a SH2 instruction and the related function.
-/// 	   
-////////////////////////////////////////////////////////////////////////////////////////////////
+// (Immutable) Link between a SH2 instruction and the related function.
 static const auto inst_to_disasm = InstructionsToFuncDisasm{   
     { Sh2Instruction::nop,      &nop_d,     },
     { Sh2Instruction::add,      &add_d,     },
@@ -188,5 +179,4 @@ static const auto inst_to_disasm = InstructionsToFuncDisasm{
     { Sh2Instruction::xtrct,    &xtrct_d   }
  };
 // clang-format on
-
 } // namespace saturnin::sh2

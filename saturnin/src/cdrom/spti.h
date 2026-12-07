@@ -16,11 +16,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	spti.h
-///
-/// \brief	Declares the spti class.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the spti class.
+
 #pragma once
 
 #include <string>
@@ -30,133 +27,37 @@
 
 namespace saturnin::cdrom {
 
-/// \name Forward declarations.
-///
-//@{
+// Forward declarations.
 struct ScsiDriveInfo;
 struct ScsiToc;
-//@}
 
 constexpr auto spti_timeout = u8{5}; // in seconds
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class	Spti
-///
-/// \brief	Spti class.
-///
-/// \author	Runik
-/// \date	01/03/2010
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Spti class.
 class Spti {
   public:
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	static auto initialize() -> bool
-    ///
-    /// \brief	Initialises the SPTI context.
-    ///
-    /// \author	Runik
-    /// \date	01/03/2010
-    ///
-    /// \return	true if initialization is successful.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Initialises the SPTI context.
     static auto initialize() -> bool;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Spti::shutdown();
-    ///
-    /// \brief  Releases the SPTI context.
-    ///
-    /// \author Runik
-    /// \date   01/03/2010
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Releases the SPTI context.
     static void shutdown();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Spti::scanBus() -> std::vector<ScsiDriveInfo>;
-    ///
-    /// \brief  Scans the bus to get cdrom drives information.
-    ///
-    /// \author Runik
-    /// \date   01/03/2010
-    ///
-    /// \return number of drive.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Scans the bus to get cdrom drives information.
     static auto scanBus() -> std::vector<ScsiDriveInfo>;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Spti::readSector(const u32& fad, const s32& nb) -> std::string;
-    ///
-    /// \brief  Reads sector(s).
-    ///
-    /// \author Runik
-    /// \date   01/03/2010
-    ///
-    /// \param  fad FAD where to read the sector.
-    /// \param  nb  Number of sectors to read.
-    ///
-    /// \returns    The sector.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Reads sector(s).
     static auto readSector(const u32& fad, const s32& nb) -> std::string;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Spti::readOneSector(const u32& fad) -> std::string;
-    ///
-    /// \brief  Reads one sector.
-    ///
-    /// \author Runik
-    /// \date   19/03/2015
-    ///
-    /// \param  fad FAD where to read the sector.
-    ///
-    /// \returns    Sector read.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Reads one sector.
     static auto readOneSector(const u32& fad) -> std::string;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Spti::inquiry(const HANDLE & h, ScsiDriveInfo & di);
-    ///
-    /// \brief  Inquiries the parameter drive.
-    ///
-    /// \author Runik
-    /// \date   01/03/2010
-    ///
-    /// \param          h   Handle to the drive.
-    /// \param [in,out] di  The drive structure information.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Inquiries the parameter drive.
     static void inquiry(const HANDLE& h, ScsiDriveInfo& di);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void Spti::getAdapterAddress(const HANDLE & h, ScsiDriveInfo & di);
-    ///
-    /// \brief  Fills the SCSI_Drive structure with the drive address.
-    ///
-    /// \author Runik
-    /// \date   01/03/2010
-    ///
-    /// \param          h   Handle to the drive.
-    /// \param [in,out] di  the drive structure information.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Fills the SCSI_Drive structure with the drive address.
     static void getAdapterAddress(const HANDLE& h, ScsiDriveInfo& di);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Spti::readToc(ScsiToc& toc_data) -> bool;
-    ///
-    /// \brief  Reads the CD TOC.
-    ///
-    /// \author Runik
-    /// \date   01/03/2010
-    ///
-    /// \param [in,out] toc_data    information describing the toc.
-    ///
-    /// \return true if successful.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Reads the CD TOC.
     static auto readToc(ScsiToc& toc_data) -> bool;
 };
 } // namespace saturnin::cdrom

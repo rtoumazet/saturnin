@@ -191,7 +191,6 @@ auto runOpengl(core::EmulatorContext& state) -> s32 {
         glfwWindowHint(GLFW_OPENGL_PROFILE,
                        GLFW_OPENGL_CORE_PROFILE); // 3.2+ only
         // Change call to glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); for 3.0+ only
-
         glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
         if (is_compute_shader) { glsl_version = "#version 430"; }
     }
@@ -334,7 +333,6 @@ auto runOpengl(core::EmulatorContext& state) -> s32 {
         // - When io.WantCaptureKeyboard is true, do not dispatch keyboard input data to your main application.
         // Generally you may always pass all inputs to dear imgui, and hide them from your application based on those two
         // flags.
-
         glfwPollEvents();
 
         // Start the ImGui frame

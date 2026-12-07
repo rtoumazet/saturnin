@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	bit_register.h
-///
-/// \brief	Register bits manipulation.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Register bits manipulation.
 
 #pragma once
 
@@ -35,18 +31,7 @@ class Masked;
 template<typename REG_DATA, typename REG_CLASS>
 class Reg;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class	Pos
-///
-/// \brief	Position in a register.
-///
-/// \author	Runik
-/// \date	09/03/2023
-///
-/// \tparam	DATA 	Data type.
-/// \tparam	CLASS	Class type.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Position in a register.
 template<typename DATA, typename CLASS>
 class Pos {
   public:
@@ -93,18 +78,7 @@ class Pos {
 
 }; // template<typename DATA, typename CLASS> class Pos
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class	Bits
-///
-/// \brief	Single bit of a register.
-///
-/// \author	Runik
-/// \date	09/03/2023
-///
-/// \tparam	DATA 	Data type.
-/// \tparam	CLASS	Class type.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Single bit of a register.
 template<typename DATA, typename CLASS>
 class Bits {
   public:
@@ -189,18 +163,7 @@ class Bits {
 
 }; // template<typename DATA, typename CLASS> class Bits
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class	Masked
-///
-/// \brief	Continuous bit span of a register, including a mask.
-///
-/// \author	Runik
-/// \date	09/03/2023
-///
-/// \tparam	DATA 	Data type.
-/// \tparam	CLASS	Class type.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Continuous bit span of a register, including a mask.
 template<typename DATA, typename CLASS>
 class Masked {
   public:
@@ -294,18 +257,7 @@ class Masked {
 
 }; // template<typename DATA, typename CLASS> class Masked
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class	Shifted
-///
-/// \brief	Right shifting of bits of a register.
-///
-/// \author	Runik
-/// \date	09/03/2023
-///
-/// \tparam	DATA 	Data type.
-/// \tparam	CLASS	Class type.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Right shifting of bits of a register.
 template<typename DATA, typename CLASS>
 class Shifted {
   public:
@@ -339,19 +291,7 @@ class Shifted {
 
 }; // template<typename DATA, typename CLASS> class Shifted
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class	Enum
-///
-/// \brief	Right shifting of bits of a register to a scoped enum.
-///
-/// \author	Runik
-/// \date	30/03/2023
-///
-/// \tparam	DATA 	Data type.
-/// \tparam	CLASS	Class type.
-/// \tparam	ENUM 	Scoped enum type.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Right shifting of bits of a register to a scoped enum.
 template<typename DATA, typename CLASS, typename ENUM>
 class Enum {
   public:
@@ -384,18 +324,7 @@ class Enum {
     PosType pos_;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class	Reg
-///
-/// \brief	A register.
-///
-/// \author	Runik
-/// \date	09/03/2023
-///
-/// \tparam	DATA 	Data type.
-/// \tparam	CLASS	Class type.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// A register.
 template<typename DATA, typename CLASS>
 class Reg {
   public:

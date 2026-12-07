@@ -251,7 +251,6 @@ auto OpenglTexturing::calculateTextureCoordinates(const ScreenPos& texture_pos_i
     //        |   |
     //        .---.
     // (x1,y2)     (x2,y2)
-
     auto x1 = static_cast<float>(texture_pos_in_pixels.x) / static_cast<float>(texture_array_width);
     auto x2 = static_cast<float>(texture_pos_in_pixels.x + texture_size.w) / static_cast<float>(texture_array_width);
     auto y1 = static_cast<float>(texture_pos_in_pixels.y) / static_cast<float>(texture_array_height);
@@ -377,7 +376,6 @@ auto OpenglTexturing::getTextureId(const TextureArrayType type) -> u32 {
     // - one is used as a texture atlas for VDP parts rendering (texture_array_id_)
     // - the other as framebuffers linked to the main FBO, handling debug layers, priority rendering, front and back
     // framebuffer (fbo_texture_array_id_), etc.
-
     switch (type) {
         using enum TextureArrayType;
         case saturn_part: {
@@ -386,7 +384,6 @@ auto OpenglTexturing::getTextureId(const TextureArrayType type) -> u32 {
                 texture_array_debug_layer_id_ = generateTexture(texture_array_width, texture_array_height, std::vector<u8>{});
             }
             // :TODO: update texture data based on the texture array layer specified.
-
             return texture_array_debug_layer_id_;
         }
         case framebuffer: {

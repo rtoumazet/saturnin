@@ -41,7 +41,6 @@ using core::Logger;
 // Do not remove, will be used !!!
 // constexpr auto divu_normal_cycles_number   = u8{39};
 // constexpr auto divu_overflow_cycles_number = u8{6};
-
 Sh2::Sh2(Sh2Type st, core::EmulatorContext* ec) : modules_(ec), sh2_type_(st) { reset(); }
 
 auto Sh2::readRegisters8(const u32 addr) const -> u8 {
@@ -57,9 +56,7 @@ auto Sh2::readRegisters8(const u32 addr) const -> u8 {
     using FrtIcr = Sh2Regs::Frt::Icr;
 
     switch (addr) {
-        /////////////
         // 5. INTC //
-        /////////////
         case interrupt_priority_level_setting_register_a: return static_cast<u8>(regs_.intc.ipra >> Ipra::HI_BYTE_SHFT);
         case interrupt_priority_level_setting_register_a + 1: return static_cast<u8>(regs_.intc.ipra >> Ipra::LO_BYTE_SHFT);
         case interrupt_priority_level_setting_register_b: return static_cast<u8>(regs_.intc.iprb >> Iprb::HI_BYTE_SHFT);
@@ -76,27 +73,17 @@ auto Sh2::readRegisters8(const u32 addr) const -> u8 {
         case vector_number_setting_register_wdt + 1: return static_cast<u8>(regs_.intc.vcrwdt >> Vcrwdt::LO_BYTE_SHFT);
         case interrupt_control_register: return static_cast<u8>(regs_.intc.icr >> Icr::HI_BYTE_SHFT);
         case interrupt_control_register + 1: return static_cast<u8>(regs_.intc.icr >> Icr::LO_BYTE_SHFT);
-        /////////////
         // 7. BSC //
-        /////////////
 
-        //////////////
         // 8. Cache //
-        //////////////
         case cache_control_register: return regs_.cache.ccr.data();
 
-        /////////////
         // 9. DMAC //
-        /////////////
         case dma_request_response_selection_control_register_0: return regs_.dmac.drcr0.data();
         case dma_request_response_selection_control_register_1: return regs_.dmac.drcr1.data();
-        //////////////
         // 10. DIVU //
-        //////////////
 
-        /////////////
         // 11. FRT //
-        /////////////
         case timer_interrupt_enable_register: return regs_.frt.tier.data();
         case free_running_timer_control_status_register: return regs_.frt.ftcsr.data();
         case free_running_counter: return static_cast<u8>(regs_.frt.frc >> Frc::HI_BYTE_SHFT);
@@ -106,16 +93,12 @@ auto Sh2::readRegisters8(const u32 addr) const -> u8 {
         case input_capture_register: return static_cast<u8>(regs_.frt.icr >> FrtIcr::HI_BYTE_SHFT);
         case input_capture_register + 1: return static_cast<u8>(regs_.frt.icr >> FrtIcr::LO_BYTE_SHFT);
 
-        /////////////
         // 12. WDT //
-        /////////////
         case watchdog_timer_control_status_register: return regs_.wdt.wtcsr.data();
         case watchdog_timer_counter: return regs_.wdt.wtcnt.data();
         case reset_control_status_register + 1: return regs_.wdt.rstcsr.data();
 
-        /////////////
         // 13. SCI //
-        /////////////
         case serial_mode_register: return regs_.sci.smr.data();
         case bit_rate_register: return regs_.sci.brr.data();
         case serial_control_register: return regs_.sci.scr.data();
@@ -123,9 +106,7 @@ auto Sh2::readRegisters8(const u32 addr) const -> u8 {
         case serial_status_register: return regs_.sci.ssr.data();
         case receive_data_register: return regs_.sci.rdr.data();
 
-        //////////////////////////
         // 14. Power-Down modes //
-        //////////////////////////
         case standby_control_register: return regs_.pdm.sbycr.data();
 
         default: unmappedAccess(addr); return 0;
@@ -134,9 +115,7 @@ auto Sh2::readRegisters8(const u32 addr) const -> u8 {
 
 auto Sh2::readRegisters16(const u32 addr) const -> u16 {
     switch (addr) {
-        /////////////
         // 5. INTC //
-        /////////////
         case interrupt_priority_level_setting_register_a: return regs_.intc.ipra.data();
         case interrupt_priority_level_setting_register_b: return regs_.intc.iprb.data();
         case vector_number_setting_register_a: return regs_.intc.vcra.data();
@@ -150,9 +129,7 @@ auto Sh2::readRegisters16(const u32 addr) const -> u16 {
         case vector_number_setting_register_div + 2:
             return static_cast<u16>(regs_.intc.vcrdiv >> Sh2Regs::Intc::Vcrdiv::LO_WORD_SHFT);
 
-        /////////////
         // 7. BSC //
-        /////////////
         case bus_control_register1: return u16{0};
         case bus_control_register1 + 2: return static_cast<u16>(regs_.bsc.bcr1 >> Sh2Regs::Bsc::Bcr::LO_WORD_SHFT);
         case bus_control_register2: return u16{0};
@@ -167,19 +144,13 @@ auto Sh2::readRegisters16(const u32 addr) const -> u16 {
         case refresh_timer_counter + 2: return static_cast<u16>(regs_.bsc.rtcnt >> Sh2Regs::Bsc::Rtcnt::LO_WORD_SHFT);
         case refresh_time_constant_register + 2: return static_cast<u16>(regs_.bsc.rtcor >> Sh2Regs::Bsc::Rtcor::LO_WORD_SHFT);
 
-        //////////////
         // 8. Cache //
-        //////////////
         // As this register is 8 bits wide, there shouldn't be 16 bits access
         // case cache_control_register: return cache_ccr_.get(bits_0_15);
 
-        /////////////
         // 9. DMAC //
-        /////////////
 
-        //////////////
         // 10. DIVU //
-        //////////////
         case division_control_register: {
             // if (divu_is_running_) divu_opcode_is_stalled_ = true;
             return static_cast<u16>(regs_.divu.dvcr >> Sh2Regs::Divu::Dvcr::HI_WORD_SHFT);
@@ -189,34 +160,23 @@ auto Sh2::readRegisters16(const u32 addr) const -> u16 {
             return static_cast<u16>(regs_.divu.dvcr >> Sh2Regs::Divu::Dvcr::LO_WORD_SHFT);
         }
 
-            /////////////
             // 11. FRT //
-            /////////////
 
-            /////////////
             // 12. WDT //
-            /////////////
 
-            /////////////
             // 13. SCI //
-            /////////////
-
         default: unmappedAccess(addr); return 0;
     }
 }
 
 auto Sh2::readRegisters32(const u32 addr) const -> u32 {
     switch (addr) {
-        /////////////
         // 5. INTC //
-        /////////////
         case vector_number_setting_register_div: return regs_.intc.vcrdiv.data();
         case dma_vector_number_register_0: return regs_.intc.vcrdma0.data();
         case dma_vector_number_register_1: return regs_.intc.vcrdma1.data();
 
-        /////////////
         // 7. BSC //
-        /////////////
         // Upper 16 bits are 0x0000, but as they're initialized and never written to after that, no need to mask the return value.
         case bus_control_register1: return regs_.bsc.bcr1.data();
         case bus_control_register2: return regs_.bsc.bcr2.data();
@@ -226,13 +186,9 @@ auto Sh2::readRegisters32(const u32 addr) const -> u32 {
         case refresh_timer_counter: return regs_.bsc.rtcnt.data();
         case refresh_time_constant_register: return regs_.bsc.rtcor.data();
 
-        //////////////
         // 8. Cache //
-        //////////////
 
-        /////////////
         // 9. DMAC //
-        /////////////
         case dma_source_address_register_0: return regs_.dmac.sar0.data();
         case dma_source_address_register_1: return regs_.dmac.sar1.data();
         case dma_destination_address_register_0: return regs_.dmac.dar0.data();
@@ -243,9 +199,7 @@ auto Sh2::readRegisters32(const u32 addr) const -> u32 {
         case dma_channel_control_register_1: return regs_.dmac.chcr1.data();
         case dma_operation_register: return regs_.dmac.dmaor.data();
 
-        //////////////
         // 10. DIVU //
-        //////////////
         case divisor_register: {
             // if (divu_is_running_) divu_opcode_is_stalled_ = true;
             return regs_.divu.dvsr.data();
@@ -274,18 +228,11 @@ auto Sh2::readRegisters32(const u32 addr) const -> u32 {
             // if (divu_is_running_) divu_opcode_is_stalled_ = true;
             return regs_.divu.dvdnth_shadow.data();
         }
-            /////////////
             // 11. FRT //
-            /////////////
 
-            /////////////
             // 12. WDT //
-            /////////////
 
-            /////////////
             // 13. SCI //
-            /////////////
-
         default: unmappedAccess(addr); return 0;
     }
 }
@@ -305,9 +252,7 @@ void Sh2::writeRegisters8(u32 addr, u8 data) {
     using FrtIcr = Sh2Regs::Frt::Icr;
 
     switch (addr) {
-        /////////////
         // 5. INTC //
-        /////////////
         case interrupt_priority_level_setting_register_a: regs_.intc.ipra.upd(Ipra::hiByte(data)); break;
         case interrupt_priority_level_setting_register_a + 1: regs_.intc.ipra.upd(Ipra::loByte(data)); break;
         case interrupt_priority_level_setting_register_b: regs_.intc.iprb.upd(Iprb::hiByte(data)); break;
@@ -325,13 +270,9 @@ void Sh2::writeRegisters8(u32 addr, u8 data) {
         case interrupt_control_register: regs_.intc.icr.upd(Icr::hiByte(data)); break;
         case interrupt_control_register + 1: regs_.intc.icr.upd(Icr::loByte(data)); break;
 
-        /////////////
         // 7. BSC  //
-        /////////////
 
-        //////////////
         // 8. Cache //
-        //////////////
         case cache_control_register:
             using Ccr = Sh2Regs::Cache::Ccr;
             Log::debug(Logger::sh2, "CCR byte write: {}", data);
@@ -345,19 +286,13 @@ void Sh2::writeRegisters8(u32 addr, u8 data) {
             }
             break;
 
-        /////////////
         // 9. DMAC //
-        /////////////
         case dma_request_response_selection_control_register_0: regs_.dmac.drcr0 = data; break;
         case dma_request_response_selection_control_register_1: regs_.dmac.drcr1 = data; break;
 
-        //////////////
         // 10. DIVU //
-        //////////////
 
-        /////////////
         // 11. FRT //
-        /////////////
         case timer_interrupt_enable_register: regs_.frt.tier = data; break;
         case free_running_timer_control_status_register: regs_.frt.ftcsr = data; break;
         case free_running_counter: regs_.frt.frc.upd(Frc::hiByte(data)); break;
@@ -406,14 +341,9 @@ void Sh2::writeRegisters8(u32 addr, u8 data) {
             regs_.frt.icr.upd(FrtIcr::loByte(data));
             break;
 
-            /////////////
             // 12. WDT //
-            /////////////
 
-            /////////////
             // 13. SCI //
-            /////////////
-
         case serial_mode_register: regs_.sci.smr = data; break;
         case bit_rate_register: regs_.sci.brr = data; break;
         case serial_control_register: regs_.sci.scr = data; break;
@@ -422,10 +352,7 @@ void Sh2::writeRegisters8(u32 addr, u8 data) {
             regs_.sci.ssr = data;
             break;
 
-            //////////////////////////
             // 14. Power-Down modes //
-            //////////////////////////
-
         case standby_control_register:
             regs_.pdm.sbycr = data;
             Log::warning(Logger::sh2, "PWR - Standby control register write {:#0x}", data);
@@ -448,9 +375,7 @@ void Sh2::writeRegisters16(u32 addr, u16 data) { // NOLINT(readability-convert-m
     using Dvcr   = Sh2Regs::Divu::Dvcr;
     using Frc    = Sh2Regs::Frt::Frc;
     switch (addr) {
-        /////////////
         // 5. INTC //
-        /////////////
         case interrupt_priority_level_setting_register_a: regs_.intc.ipra = data; break;
         case interrupt_priority_level_setting_register_b: regs_.intc.iprb = data; break;
         case vector_number_setting_register_a: regs_.intc.vcra = data; break;
@@ -477,9 +402,7 @@ void Sh2::writeRegisters16(u32 addr, u16 data) { // NOLINT(readability-convert-m
             regs_.intc.icr = data;
         } break;
 
-        /////////////
         // 7. BSC //
-        /////////////
         case bus_control_register1 + 2: {
             constexpr auto write_mask = u16{0b0001111111110111};
             regs_.bsc.bcr1.upd(Bcr::loWord(data & write_mask));
@@ -508,17 +431,11 @@ void Sh2::writeRegisters16(u32 addr, u16 data) { // NOLINT(readability-convert-m
 
             break;
         }
-        //////////////
         // 8. Cache //
-        //////////////
 
-        /////////////
         // 9. DMAC //
-        /////////////
 
-        //////////////
         // 10. DIVU //
-        //////////////
         case division_control_register: break; // Read only access
         case division_control_register + 2: {
             // if (divu_is_running_) divu_opcode_is_stalled_ = true;
@@ -527,9 +444,7 @@ void Sh2::writeRegisters16(u32 addr, u16 data) { // NOLINT(readability-convert-m
             break;
         }
 
-        /////////////
         // 11. FRT //
-        /////////////
         case free_running_counter: regs_.frt.frc = data; break;
         case output_compare_register:
             using Tocr = Sh2Regs::Frt::Tocr;
@@ -541,9 +456,7 @@ void Sh2::writeRegisters16(u32 addr, u16 data) { // NOLINT(readability-convert-m
             break;
         case input_capture_register: regs_.frt.icr = data; break;
 
-        /////////////
         // 12. WDT //
-        /////////////
         case watchdog_timer_control_status_register:
             regs_.wdt.wtcsr = static_cast<u8>(data >> 8);
             regs_.wdt.wtcnt = static_cast<u8>(data & 0xFF);
@@ -552,10 +465,7 @@ void Sh2::writeRegisters16(u32 addr, u16 data) { // NOLINT(readability-convert-m
             regs_.wdt.rstcsr = static_cast<u8>(data >> 8);
             break;
 
-            /////////////
             // 13. SCI //
-            /////////////
-
         default:
             // core::rawWrite<u16>(io_registers_, addr & sh2_memory_mask, data);
             unmappedAccess(addr, data);
@@ -574,16 +484,12 @@ void Sh2::writeRegisters32(u32 addr, u32 data) {
 
     constexpr auto allow_bsc_write_mask = u32{0xA55A0000};
     switch (addr) {
-        /////////////
         // 5. INTC //
-        /////////////
         case vector_number_setting_register_div: regs_.intc.vcrdiv = data; break;
         case dma_vector_number_register_0: regs_.intc.vcrdma0 = data; break;
         case dma_vector_number_register_1: regs_.intc.vcrdma1 = data; break;
 
-        /////////////
         // 7. BSC //
-        /////////////
         case bus_control_register1:
             if ((data & 0xFFFF0000) == allow_bsc_write_mask) {
                 constexpr auto write_mask = u16{0b0001111111110111};
@@ -621,13 +527,9 @@ void Sh2::writeRegisters32(u32 addr, u32 data) {
             }
             break;
 
-        //////////////
         // 8. Cache //
-        //////////////
 
-        /////////////
         // 9. DMAC //
-        /////////////
         case dma_source_address_register_0: regs_.dmac.sar0 = data; break;
         case dma_source_address_register_1: regs_.dmac.sar1 = data; break;
         case dma_destination_address_register_0: regs_.dmac.dar0 = data; break;
@@ -653,9 +555,7 @@ void Sh2::writeRegisters32(u32 addr, u32 data) {
             executeDma();
         } break;
 
-        //////////////
         // 10. DIVU //
-        //////////////
         case divisor_register: {
             // if (divu_is_running_) divu_opcode_is_stalled_ = true;
             regs_.divu.dvsr = data;
@@ -670,7 +570,6 @@ void Sh2::writeRegisters32(u32 addr, u32 data) {
             regs_.divu.dvdntl_shadow = data;
 
             // Sign extension for the upper 32 bits if needed
-
             ((data & sign_bit_32_mask) != 0) ? regs_.divu.dvdnth = u32_max : regs_.divu.dvdnth = 0;
 
             start32bitsDivision();
@@ -697,18 +596,11 @@ void Sh2::writeRegisters32(u32 addr, u32 data) {
             break;
         }
 
-            /////////////
             // 11. FRT //
-            /////////////
 
-            /////////////
             // 12. WDT //
-            /////////////
 
-            /////////////
             // 13. SCI //
-            /////////////
-
         default:
             // core::rawWrite<u32>(io_registers_, addr & sh2_memory_mask, data);
             unmappedAccess(addr, data);
@@ -860,7 +752,6 @@ void Sh2::start32bitsDivision() {
     const auto dvsr = regs_.divu.dvsr.data();
 
     // Log::debug(Logger::sh2, "{:#x} / {:#x} -> {:#x},{:#x}", dvdnt, dvsr, pc_);
-
     divu_quot_ = 0;
     divu_rem_  = 0;
     if (!regs_.divu.dvsr.is(0)) {
@@ -898,7 +789,6 @@ void Sh2::start64bitsDivision() {
     Log::debug(Logger::sh2, "64/32 division");
 
     // divu_opcode_is_stalled_ = false;
-
     const auto dvdntl = regs_.divu.dvdntl.data();
     const auto dvdnth = regs_.divu.dvdnth.data();
     const auto dvsr   = regs_.divu.dvsr.data();
@@ -1028,7 +918,6 @@ void Sh2::runFreeRunningTimer(const u8 cycles_to_run) {
     const auto elapsed_cycles    = u32{frt_elapsed_cycles_ + cycles_to_run};
     const auto counter_increment = u32{elapsed_cycles / frt_clock_divisor_};
     // const auto cycles_remainder  = u32{elapsed_cycles % frt_clock_divisor_};
-
     if (counter_increment > 0) {
         const auto old_frc     = u32{regs_.frt.frc.data()};
         const auto current_frc = u32{old_frc + counter_increment};

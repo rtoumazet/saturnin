@@ -16,33 +16,19 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	thrad_pool.h
-///
-/// \brief	Declares the static ThreadPool class.
-///
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the static ThreadPool class.
 
 #pragma once
 #include <BS_thread_pool.hpp> // thread_pool
 
 namespace saturnin::core {
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class  ThreadPool
-///
-/// \brief  Handles a pool of general purpose threads in the emulator. BS_thread_pool wrapper.
-///
-/// \author Runik
-/// \date   29/06/2022
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Handles a pool of general purpose threads in the emulator. BS_thread_pool wrapper.
 class ThreadPool {
   public:
     template<typename T>
     using multi_future = BS::multi_future<T>;
 
-    //@{
     // Constructors / Destructors
     ThreadPool()                                       = delete;
     ThreadPool(const ThreadPool&)                      = delete;
@@ -50,33 +36,14 @@ class ThreadPool {
     auto operator=(const ThreadPool&) & -> ThreadPool& = delete;
     auto operator=(ThreadPool&&) & -> ThreadPool&      = delete;
     ~ThreadPool()                                      = delete;
-    //@}
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto ThreadPool::initialize() -> bool;
-    ///
-    /// \brief  Initializes a pool of thread for future usage in Saturnin.
-    ///
-    /// \author Runik
-    /// \date   29/06/2022
-    ///
-    /// \return True if initialization is successful.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes a pool of thread for future usage in Saturnin.
     static auto initialize() -> bool;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static void ThreadPool::shutdown();
-    ///
-    /// \brief  Shuts down this and frees any resources it is using
-    ///
-    /// \author Runik
-    /// \date   29/06/2022
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Shuts down this and frees any resources it is using
     static void shutdown();
 
-    // static BS::thread_pool pool_; ///< Pool of threads
-    static BS::light_thread_pool pool_; ///< Pool of threads
+    // static BS::thread_pool pool_; // Pool of threads
+    static BS::light_thread_pool pool_; // Pool of threads
 };
 }; // namespace saturnin::core

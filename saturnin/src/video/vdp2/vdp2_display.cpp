@@ -37,7 +37,6 @@ constexpr auto bits_in_a_byte                = u8{8};
 //--------------------------------------------------------------------------------------------------------------
 // DISPLAY methods
 //--------------------------------------------------------------------------------------------------------------
-
 void Vdp2::clearRenderData(const ScrollScreen s) { std::vector<video::Vdp2Part>().swap(vdp2_parts_[toUnderlying(s)]); }
 
 void Vdp2::populateRenderData() {
@@ -606,7 +605,6 @@ void Vdp2::updateScrollScreenStatus(const ScrollScreen s) {
 
     // Calculating the total number of cells for current scroll screen. Doesn't take into account identicals
     // map start addresses, meaning the the real number of cells can be lower than the calculated one.
-
     screen.cells_number = [&screen]() {
         constexpr auto cells_per_page = 64 * 64; // 32 * 32 * 4 or 64 * 64 * 1
         auto           plane_size     = u16{};
@@ -893,7 +891,6 @@ void Vdp2::readScrollScreenData(const ScrollScreen s) {
     const auto& screen = getScreen(s);
     // if (isCacheDirty(s)) { discardCache(s); }
     // vdp2_parts_[util::toUnderlying(s)].clear();
-
     if (screen.format == ScrollScreenFormat::cell) {
         std::vector<CellData>().swap(cell_data_to_process_);
         cell_data_to_process_.reserve(screen.cells_number);
@@ -1148,7 +1145,6 @@ void Vdp2::readPlaneData(const ScrollScreenStatus& screen, const u32 plane_addre
 
 void Vdp2::readPageData(const ScrollScreenStatus& screen, const u32 page_address, const ScreenOffset& page_offset) {
     // Getting the right function depending on the pattern name data configuration.
-
     using Vrsize = Vdp2Regs::Vrsize;
     using Pcnxx  = Vdp2Regs::Pcnxx;
 
