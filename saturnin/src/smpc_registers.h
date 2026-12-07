@@ -419,6 +419,9 @@ struct SmpcRegs {
 
         static constexpr auto pdr_mask = 0x7F;
 
+        /// \brief  Idle PDR2 value in ST-V mode : all pins released, switches being active low.
+        static constexpr auto stv_pdr_mask = 0xFF;
+
         static constexpr auto pdr_shft = ShiftedType(pdr_mask, pdr_pos);
 
         GENERATE_MASKED_RANGE("SmpcRegs::Pdr", PDR, pdr, pdr_mask, pdr_pos, pdr_mask);
