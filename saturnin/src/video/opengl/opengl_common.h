@@ -31,10 +31,10 @@ struct string_hash {
     [[nodiscard]] size_t operator()(const std::string& txt) const { return std::hash<std::string>{}(txt); }
 };
 using GraphicShaders
-    = std::unordered_map<std::string, std::string, string_hash, std::equal_to<>>; ///< Shader name + shader content
+    = std::unordered_map<std::string, std::string, string_hash, std::equal_to<>>; // Shader name + shader content
 
 enum class ProgramShader : u8 { main };
-using ProgramShaders = std::unordered_map<ProgramShader, u32>; ///< Program shader name + its OpenGL id.
+using ProgramShaders = std::unordered_map<ProgramShader, u32>; // Program shader name + its OpenGL id.
 
 // Holds the various shaders used in the program
 struct Shaders {
@@ -44,11 +44,11 @@ struct Shaders {
 
 // Rendering part to be used in the various renderers.
 struct RenderPart {
-    std::vector<Vertex> vertexes;     ///< The vertexes used for rendering.
-    ColorOffset         color_offset; ///< Color offset.
-    DrawType            draw_type;    ///< Type of the draw.
-    u8                  priority{0};  ///< Priority (used for sorting).
-    size_t              texture_key;  ///< Link to the texture.
+    std::vector<Vertex> vertexes;     // The vertexes used for rendering.
+    ColorOffset         color_offset; // Color offset.
+    DrawType            draw_type;    // Type of the draw.
+    u8                  priority{0};  // Priority (used for sorting).
+    size_t              texture_key;  // Link to the texture.
     explicit RenderPart(const Vdp1Part& p) :
         vertexes(p.common_vdp_data_.vertexes),
         color_offset(p.common_vdp_data_.color_offset),

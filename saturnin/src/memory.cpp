@@ -59,7 +59,6 @@ auto Memory::loadRom(const std::string& zip_name,
     auto       rom_path = fs::path{modules_.config()->readValue(AccessKeys::cfg_paths_roms_stv).c_str()};
     rom_path /= zip;
     // rom_path += "\\" + zip_name + ".zip";
-
     lzpp::ZipArchive zf(rom_path.string());
     if (zf.open(lzpp::ZipArchive::ReadOnly)) {
         if (zf.hasEntry(file_name, false, false)) {

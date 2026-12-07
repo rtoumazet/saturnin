@@ -65,7 +65,6 @@ void BasicInterpreter::addi(Sh2& s) {
 
 void BasicInterpreter::addc(Sh2& s) {
     // Rn + Rm + T -> Rn, carry -> T
-
     const auto tmp1               = static_cast<s32>(s.r_[xn00(s.current_opcode_)] + s.r_[x0n0(s.current_opcode_)]);
     const auto tmp0               = static_cast<s32>(s.r_[xn00(s.current_opcode_)]);
     s.r_[xn00(s.current_opcode_)] = tmp1 + (s.regs_.sr >> Sh2Regs::StatusRegister::t_shft);
@@ -79,7 +78,6 @@ void BasicInterpreter::addc(Sh2& s) {
 
 void BasicInterpreter::addv(Sh2& s) {
     // Rn + Rm -> Rn, overflow -> T
-
     const auto dest = s32{(static_cast<s32>(s.r_[xn00(s.current_opcode_)]) >= 0) ? 0 : 1};
     auto       src  = s32{(static_cast<s32>(s.r_[x0n0(s.current_opcode_)]) >= 0) ? 0 : 1};
 
@@ -114,7 +112,6 @@ void BasicInterpreter::andi(Sh2& s) {
 
 void BasicInterpreter::andm(Sh2& s) {
     //(R0 + GBR) & imm -> (R0 + GBR)
-
     auto temp = u32{s.modules_.memory()->read<u8>(s.gbr_ + s.r_[0])};
     temp &= (0xFF & x0nn(s.current_opcode_));
     s.modules_.memory()->write<u8>(s.gbr_ + s.r_[0], static_cast<u8>(temp));
@@ -125,7 +122,6 @@ void BasicInterpreter::andm(Sh2& s) {
 void BasicInterpreter::bf(Sh2& s) {
     // If T = 0, disp*2 + PC -> PC
     // If T = 1, nop
-
     if (!s.regs_.sr.any(Sh2Regs::StatusRegister::t)) {
         auto disp = u32{};
         if ((x0nn(s.current_opcode_) & 0x80) == 0) {
@@ -145,7 +141,6 @@ void BasicInterpreter::bfs(Sh2& s) {
     // If T=0, disp*2 + PC -> PC
     // If T=1, nop
     // Modified using SH4 manual
-
     if (!s.regs_.sr.any(Sh2Regs::StatusRegister::t)) {
         auto disp = u32{};
         if ((x0nn(s.current_opcode_) & sign_bit_8_mask) == 0) {
@@ -166,7 +161,6 @@ void BasicInterpreter::bfs(Sh2& s) {
 void BasicInterpreter::bra(Sh2& s) {
     // disp*2 + PC -> PC
     // Modified using SH4 manual
-
     auto disp = u32{};
     if ((xnnn(s.current_opcode_) & sign_bit_12_mask) == 0) {
         disp = (0x00000FFF & xnnn(s.current_opcode_));
@@ -194,7 +188,6 @@ void BasicInterpreter::braf(Sh2& s) {
 void BasicInterpreter::bsr(Sh2& s) {
     // PC -> PR, disp*2 + PC -> PC
     // Modified using SH4 manual + correction
-
     auto disp = u32{};
     if ((xnnn(s.current_opcode_) & sign_bit_12_mask) == 0) {
         disp = (0x00000FFF & xnnn(s.current_opcode_));
@@ -214,7 +207,6 @@ void BasicInterpreter::bsrf(Sh2& s) {
     // PC -> PR, Rm + PC -> PC
     // Modified using SH4 manual + correction
     // Registers save for the delay slot
-
     s.pr_ = s.pc_ + 4;
 
     const auto old_pc = u32{s.pc_};
@@ -229,7 +221,6 @@ void BasicInterpreter::bsrf(Sh2& s) {
 void BasicInterpreter::bt(Sh2& s) {
     // If T=1, disp*2 + PC -> PC;
     // If T=0=, nop
-
     if (s.regs_.sr.any(Sh2Regs::StatusRegister::t)) {
         u32 disp{};
         if ((x0nn(s.current_opcode_) & sign_bit_8_mask) == 0) {
@@ -350,7 +341,6 @@ void BasicInterpreter::cmppz(Sh2& s) {
 
 void BasicInterpreter::cmpstr(Sh2& s) {
     // If one byte of Rn = one byte of Rm then T=1
-
     auto rm = u32{s.r_[xn00(s.current_opcode_)]};
     auto rn = u32{s.r_[x0n0(s.current_opcode_)]};
 
@@ -365,7 +355,6 @@ void BasicInterpreter::cmpstr(Sh2& s) {
 
 void BasicInterpreter::cmpim(Sh2& s) {
     // ex: If R0 = imm, T=1
-
     auto imm = u32{};
     if ((x0nn(s.current_opcode_) & sign_bit_8_mask) == 0) {
         imm = (0xFF & x0nn(s.current_opcode_));
@@ -554,7 +543,6 @@ void BasicInterpreter::extuw(Sh2& s) {
 void BasicInterpreter::jmp(Sh2& s) {
     // Rm -> PC
     // Arranged and fixed using SH4 manual
-
     const auto old_r = u32{s.r_[xn00(s.current_opcode_)]};
     delaySlot(s, s.pc_ + 2);
 
@@ -565,7 +553,6 @@ void BasicInterpreter::jmp(Sh2& s) {
 void BasicInterpreter::jsr(Sh2& s) {
     // PC -> PR, Rm -> PC
     // Arranged and fixed using SH4 manual
-
     const auto old_r = u32{s.r_[xn00(s.current_opcode_)]};
     s.pr_            = s.pc_ + 4;
     delaySlot(s, s.pc_ + 2);
@@ -681,7 +668,6 @@ void BasicInterpreter::ldsmpr(Sh2& s) {
 void BasicInterpreter::mac(Sh2& s) {
     // Signed operation, (Rn)*(Rm) + MAC -> MAC
     // Arranged using SH4 manual
-
     const auto src_n = static_cast<s64>(static_cast<s32>(s.modules_.memory()->read<u32>(s.r_[xn00(s.current_opcode_)])));
     s.r_[xn00(s.current_opcode_)] += 4;
     const auto src_m = static_cast<s64>(static_cast<s32>(s.modules_.memory()->read<u32>(s.r_[x0n0(s.current_opcode_)])));
@@ -708,7 +694,6 @@ void BasicInterpreter::mac(Sh2& s) {
 void BasicInterpreter::macw(Sh2& s) {
     // Signed operation, (Rn) * (Rm) + MAC -> MAC
     // Arranged using SH4 manual
-
     const auto src_n = static_cast<s64>(static_cast<s32>(s.modules_.memory()->read<u32>(s.r_[xn00(s.current_opcode_)])));
     s.r_[xn00(s.current_opcode_)] += 2;
     const auto src_m = static_cast<s64>(static_cast<s32>(s.modules_.memory()->read<u32>(s.r_[x0n0(s.current_opcode_)])));
@@ -1415,7 +1400,6 @@ void BasicInterpreter::sleep(Sh2& s) {
     // It'll involve waiting until an interrupt is fired up
     // Fixing needs some more researches on the Power Down Mode
     // Maybe a SH2 boolean to update ?
-
     if (s.is_nmi_registered_) {
         s.sendInterrupt(is::nmi);
         s.is_nmi_registered_ = false;
@@ -1679,11 +1663,9 @@ void BasicInterpreter::delaySlot(Sh2& s, const u32 addr) {
     // else
     //		Slot instruction execution
     // end
-
     auto current_inst_cycles = u32{s.cycles_elapsed_}; // We musn't forget the DS instruction count
     if (addr != ignored_delay_slot_address) { // Delay slot isn't detected after the Power On Reset (to prevent the "illegal
                                               // instruction slot")
-
         s.current_opcode_ = s.modules_.memory()->read<u16>(addr);
 
         if (isInstructionIllegal(s.current_opcode_)) {

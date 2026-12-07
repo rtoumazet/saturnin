@@ -16,7 +16,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //
-
 #include <saturnin/src/pch.h>
 #include <saturnin/src/tests.h>
 

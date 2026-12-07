@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	vdp_common.h
-///
-/// \brief	Declares functions / structs used by both VDPs.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares functions / structs used by both VDPs.
 
 #pragma once
 
@@ -67,15 +63,7 @@ enum class DrawType : u8 {
 // Scroll screens.
 enum class ScrollScreen { nbg0 = 0, nbg1 = 1, nbg2 = 2, nbg3 = 3, rbg0 = 4, rbg1 = 5, none = -1 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct Color
-///
-/// \brief  A color defined by its components.
-///
-/// \author Runik
-/// \date   25/03/2021
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// A color defined by its components.
 struct Color {
     u8 r;
     u8 g;
@@ -88,15 +76,7 @@ struct Color {
     explicit Color(const u32 raw_data) : r(raw_data & 0x0000FF), g((raw_data & 0x00FF00) >> 8), b((raw_data & 0xFF0000) >> 16) {};
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct Gouraud
-///
-/// \brief  A gouraud value.
-///
-/// \author Runik
-/// \date   28/07/2021
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// A gouraud value.
 struct Gouraud {
     s8 r = 0;
     s8 g = 0;
@@ -109,29 +89,13 @@ struct Gouraud {
     Gouraud() = default;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct	ColorOffset
-///
-/// \brief	Color offset components, one for each color.
-///
-/// \author	Runik
-/// \date	10/08/2022
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Color offset components, one for each color.
 struct ColorOffset {
     std::array<u8, 4> signs{};
     std::array<u8, 4> values{};
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct	ColorF
-///
-/// \brief	A color with internal components as floats.
-///
-/// \author	Runik
-/// \date	10/08/2022
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// A color with internal components as floats.
 struct ColorF {
     float       r;
     float       g;
@@ -139,30 +103,14 @@ struct ColorF {
     inline auto arrayData() const { return std::array<float, 3>{r, g, b}.data(); }
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct VertexPosition
-///
-/// \brief  A vertex position in Saturn space.
-///
-/// \author Runik
-/// \date   13/04/2021
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// A vertex position in Saturn space.
 struct VertexPosition {
     s16 x;
     s16 y;
     VertexPosition(const s16 x, const s16 y) : x(x), y(y) {};
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct VertexColor
-///
-/// \brief  A vertex color.
-///
-/// \author Runik
-/// \date   13/04/2021
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// A vertex color.
 struct VertexColor {
     u8 r; // red
     u8 g; // green
@@ -171,15 +119,7 @@ struct VertexColor {
     VertexColor(const u8 r, const u8 g, const u8 b, const u8 a) : r(r), g(g), b(b), a(a) {};
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct TextureCoordinates
-///
-/// \brief  A texture coordinates.
-///
-/// \author Runik
-/// \date   13/04/2021
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// A texture coordinates.
 struct TextureCoordinates {
     float s;
     float t;
@@ -188,21 +128,13 @@ struct TextureCoordinates {
     TextureCoordinates(const float s, const float t) : s(s), t(t), p(0.0f) {};
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct Vertex
-///
-/// \brief  A vertex.
-///
-/// \author Runik
-/// \date   01/02/2021
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// A vertex.
 struct Vertex {
-    VertexPosition     pos;          ///< Position in Saturn space.
-    TextureCoordinates tex_coords;   ///< Texture coordinates.
-    VertexColor        color;        ///< Color.
-    Gouraud            gouraud;      ///< Gouraud color.
-    ColorOffset        color_offset; ///< Color offset.
+    VertexPosition     pos;          // Position in Saturn space.
+    TextureCoordinates tex_coords;   // Texture coordinates.
+    VertexColor        color;        // Color.
+    Gouraud            gouraud;      // Gouraud color.
+    ColorOffset        color_offset; // Color offset.
 
     Vertex(const s16 x, const s16 y, const float s, const float t) :
         pos(VertexPosition(x, y)),
@@ -226,25 +158,9 @@ struct Vertex {
         gouraud(grd) {};
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct	DataExtraction
-///
-/// \brief	Utility to extract data from a 32 bits register.
-///
-/// \author	Runik
-/// \date	11/03/2023
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Utility to extract data from a 32 bits register.
 struct DataExtraction {
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	As16Bits
-    ///
-    /// \brief	Extracts 16 bits chunks of data from a 32 bits register.
-    ///
-    /// \author	Runik
-    /// \date	11/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Extracts 16 bits chunks of data from a 32 bits register.
     struct As16Bits {
         using PosType     = Pos<u32, As16Bits>;
         using BitsType    = Bits<u32, As16Bits>;
@@ -262,15 +178,7 @@ struct DataExtraction {
     using As16BitsType = Reg<u32, As16Bits>;
     As16BitsType as_16bits;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	As11Bits
-    ///
-    /// \brief	Extracts 11 bits chunks of data from a 32 bits register.
-    ///
-    /// \author	Runik
-    /// \date	18/07/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Extracts 11 bits chunks of data from a 32 bits register.
     struct As11Bits {
         using PosType     = Pos<u32, As11Bits>;
         using BitsType    = Bits<u32, As11Bits>;
@@ -288,15 +196,7 @@ struct DataExtraction {
     using As11BitsType = Reg<u32, As11Bits>;
     As11BitsType as_11bits;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	As8Bits
-    ///
-    /// \brief	Extracts 8 bits chunks of data from a 32 bits register.
-    ///
-    /// \author	Runik
-    /// \date	11/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Extracts 8 bits chunks of data from a 32 bits register.
     struct As8Bits {
         using PosType     = Pos<u32, As8Bits>;
         using BitsType    = Bits<u32, As8Bits>;
@@ -318,15 +218,7 @@ struct DataExtraction {
     using As8BitsType = Reg<u32, As8Bits>;
     As8BitsType as_8bits;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	As7Bits
-    ///
-    /// \brief	Extracts 7 bits chunks of data from a 32 bits register.
-    ///
-    /// \author	Runik
-    /// \date	11/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Extracts 7 bits chunks of data from a 32 bits register.
     struct As7Bits {
         using PosType     = Pos<u32, As7Bits>;
         using BitsType    = Bits<u32, As7Bits>;
@@ -369,15 +261,7 @@ struct DataExtraction {
     using As6BitsType = Reg<u32, As6Bits>;
     As6BitsType as_6bits;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	As4Bits
-    ///
-    /// \brief	Extracts 4 bits chunks of data from a 32 bits register.
-    ///
-    /// \author	Runik
-    /// \date	11/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Extracts 4 bits chunks of data from a 32 bits register.
     struct As4Bits {
         using PosType     = Pos<u32, As4Bits>;
         using BitsType    = Bits<u32, As4Bits>;
@@ -408,18 +292,10 @@ struct DataExtraction {
     As4BitsType as_4bits;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct	Vdp2PartPosition
-///
-/// \brief	Stores the position and texture key of a Vdp2Part.
-///
-/// \author	Runik
-/// \date	12/10/2023
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Stores the position and texture key of a Vdp2Part.
 struct Vdp2PartPosition {
-    ScreenPos plane_position; ///< Position of the part in the plane.
-    size_t    key;            ///< Key of the part, used to get the correct part texture.
+    ScreenPos plane_position; // Position of the part in the plane.
+    size_t    key;            // Key of the part, used to get the correct part texture.
     Vdp2PartPosition(const ScreenPos plane_position, const size_t key) : plane_position(plane_position), key(key) {};
 };
 
@@ -428,22 +304,14 @@ struct Vdp2PlaneData {
     std::vector<Vdp2PartPosition> parts_position;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct	CommonVdpData
-///
-/// \brief	Data shared between different VDP parts.
-///
-/// \author	Runik
-/// \date	06/01/2024
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Data shared between different VDP parts.
 struct CommonVdpData {
-    std::vector<Vertex> vertexes;                       ///< Contains the geometry vertexes of the part.
-    ColorOffset         color_offset{};                 ///< Color offset for the part.
-    size_t              texture_key{};                  ///< Link to the texture.
-    VdpType             vdp_type{VdpType::not_set};     ///< Type of the part.
-    DrawType            draw_type{DrawType::undefined}; ///< Type of the draw
-    u8                  priority{0};                    ///< Priority of the part.
+    std::vector<Vertex> vertexes;                       // Contains the geometry vertexes of the part.
+    ColorOffset         color_offset{};                 // Color offset for the part.
+    size_t              texture_key{};                  // Link to the texture.
+    VdpType             vdp_type{VdpType::not_set};     // Type of the part.
+    DrawType            draw_type{DrawType::undefined}; // Type of the draw
+    u8                  priority{0};                    // Priority of the part.
 };
 
 } // namespace saturnin::video

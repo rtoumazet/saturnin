@@ -180,7 +180,6 @@ void Vdp1Part::calculatePriority(const EmulatorModules& modules) {
     // Actually each dot has its own priority, so this calculation should be done on every dot, but
     // calculation overhead is too big for now, and you can't have a one pixel granularity using OpenGL.
     // That will have to be reworked later.
-
     using Tvmr  = Vdp1Regs::Tvmr;
     using Spctl = Vdp2Regs::Spctl;
 

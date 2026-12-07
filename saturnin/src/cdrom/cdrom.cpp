@@ -68,7 +68,6 @@ std::vector<std::string> Cdrom::scsi_drives_list = {};
 //--------------------------------------------------------------------------------------------------------------
 // PUBLIC section
 //--------------------------------------------------------------------------------------------------------------
-
 /* static */
 auto Cdrom::getDriveIndice(const s8 path, const s8 target, const s8 lun) -> u8 {
     const auto it = std::ranges::find_if(di_list, [path, target, lun](const ScsiDriveInfo& di) {
@@ -1394,7 +1393,7 @@ void Cdrom::executeCommand() {
 auto Cdrom::isCdInserted() const -> bool {
     // verified by trying to read the TOC
     // bool bReturn = Scsi::readToc(TOCData);
-    //// AspiTOC=(Aspi_TOC*)&TOCData;
+    // AspiTOC=(Aspi_TOC*)&TOCData;
     // AspiTOC = reinterpret_cast<Aspi_TOC*>(&TOCData);
     // return bReturn;
     return false;
@@ -1683,7 +1682,6 @@ auto Cdrom::isCdInserted() const -> bool {
 //}
 //
 //
-
 void Cdrom::initialize() {
     Log::info(Logger::cdrom, tr("CD-ROM initialization"));
     reset();
@@ -2084,10 +2082,8 @@ auto Cdrom::getRegisters() const -> std::vector<std::string> {
 // void CCdRom::RefreshPeriod(){
 //	UpdatePeriod();
 //}
-
 void Cdrom::reset() {
     // CD-BLOCK registers initialization
-
     regs_.hirqreq = {};
     regs_.hirqreq.upd(HIrqReq::scdq_enum, Scdq::subcode_q_decoded);
     regs_.hirqreq.upd(HIrqReq::efls_enum, Efls::file_system_finished);
@@ -2169,7 +2165,6 @@ void Cdrom::getStatus() {
     // Ctrl Addr(8) | Track No(8)
     // Index No(8) | Upper Byte of current FAD (8)
     // Lower word of current FAD
-
     sendStatus();
 
     regs_.hirqreq.upd(HIrqReq::cmok_enum, Cmok::ready);
@@ -2182,7 +2177,6 @@ void Cdrom::getHardwareInfo() {
     // Hardware Flag(8) | Version(8)
     // 0x00 | Mpeg Version (8)
     // Driver Version(8) | Revision(8)
-
     regs_.cr1.upd(Cr::status_enum, cd_drive_status_);
     regs_.cr1.upd(Cr::loByte(0));
     regs_.cr2 = u16{0x0001};
@@ -2310,7 +2304,6 @@ void Cdrom::endDataTransfer() {
     //			// flags setup
     //			HIRQREQ|=CMOK | EHST;
     //			//HIRQREQ|=DRDY;
-
     regs_.cr1.upd(Cr::status_enum, cd_drive_status_);
     regs_.cr1.upd(Cr::loByte(0));
     regs_.cr2 = u16{0};
@@ -2328,7 +2321,6 @@ void Cdrom::abortFile() {
     // Ctrl Addr(8) | Track No(8)
     // Index No(8) | Upper Byte of curre,t FAD (8)
     // Lower word of current FAD
-
     cd_drive_status_ = isCdInserted() ? Cr::CdDriveStatus::paused : Cr::CdDriveStatus::no_disc_inserted;
 
     regs_.hirqreq.upd(HIrqReq::cmok_enum, Cmok::ready);
@@ -2344,7 +2336,6 @@ void Cdrom::getCopyError() {
     // Zero
     // Zero
     // Zero
-
     regs_.cr1.upd(Cr::status_enum, cd_drive_status_);
     regs_.cr1.upd(Cr::loByte(0));
     regs_.cr2 = u16{0};

@@ -32,17 +32,12 @@ namespace saturnin::core {
 
 namespace uti = saturnin::utilities;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum   PortMode
-///
-/// \brief  Port mode values.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Port mode values.
 enum class PortMode : u8 {
-    mode_15_byte  = 0b00, ///< 15-byte mode.
-    mode_255_byte = 0b01, ///< 255-byte mode.
-    mode_reserved = 0b10, ///< Sega reserved.
-    mode_0_byte   = 0b11  ///< 0-byte mode.
+    mode_15_byte  = 0b00, // 15-byte mode.
+    mode_255_byte = 0b01, // 255-byte mode.
+    mode_reserved = 0b10, // Sega reserved.
+    mode_0_byte   = 0b11  // 0-byte mode.
 };
 
 using MapKeyboardLayout    = std::map<PeripheralKey, const std::string>;

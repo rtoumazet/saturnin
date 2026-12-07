@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	scsp.h
-///
-/// \brief	Declares the SCSP class.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the SCSP class.
 
 #pragma once
 
@@ -35,7 +31,6 @@
 // class EmulatorContext;
 // class EmulatorModules;
 //} // namespace saturnin::core
-
 namespace saturnin::sound {
 
 using saturnin::core::EmulatorContext;
@@ -46,7 +41,6 @@ using saturnin::core::Memory;
 
 class Scsp {
   public:
-    //@{
     // Constructors / Destructors
     Scsp() = delete;
     explicit Scsp(EmulatorContext* ec) : modules_(ec) { external_access_modules_ = ec; };
@@ -55,7 +49,6 @@ class Scsp {
     auto operator=(const Scsp&) & -> Scsp& = delete;
     auto operator=(Scsp&&) & -> Scsp&      = delete;
     ~Scsp()                                = default;
-    //@}
 
     template<typename T>
     void write(const u32 addr, const T data) {}
@@ -118,15 +111,13 @@ class Scsp {
     static auto ram() -> std::array<u8, core::sound_ram_size>&;
 
   private:
-    /// \name SCSP memory accessors
-    ///@{
+    // SCSP memory accessors
     void               write8(u32 addr, u8 data) const;
     void               write16(u32 addr, u16 data) const;
     void               write32(u32 addr, u32 data) const;
     [[nodiscard]] auto read8(u32 addr) const -> u8;
     [[nodiscard]] auto read16(u32 addr) const -> u16;
     [[nodiscard]] auto read32(u32 addr) const -> u32;
-    ///@}
 
     // Calculates the number of samples per frame.
     void calculateSamplesPerFrame();
@@ -134,12 +125,12 @@ class Scsp {
     // Calculates the 68K cycles ratio relative to the SH2 cycles
     void calculate68KCyclesRatio();
 
-    static EmulatorModules external_access_modules_; ///< Used to get access to the soundram data from Musashi's functions
+    static EmulatorModules external_access_modules_; // Used to get access to the soundram data from Musashi's functions
     EmulatorModules        modules_;
 
-    u16   samples_per_frame_{};  ///< Number of samples to be played in one frame. Depends on the frame duration
-    float m68k_cycles_ratio_{};  ///< The 68k cycles ratio relative to the sh2 cycles.
-    u32   elapsed_68k_cycles_{}; ///< The elapsed 68k cycles.
+    u16   samples_per_frame_{};  // Number of samples to be played in one frame. Depends on the frame duration
+    float m68k_cycles_ratio_{};  // The 68k cycles ratio relative to the sh2 cycles.
+    u32   elapsed_68k_cycles_{}; // The elapsed 68k cycles.
 };
 
 } // namespace saturnin::sound

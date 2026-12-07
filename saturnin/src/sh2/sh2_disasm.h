@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	sh2_disasm.h
-///
-/// \brief	Declares SH2 disasm instructions
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares SH2 disasm instructions
 
 #pragma once
 
@@ -31,8 +27,7 @@
 
 namespace saturnin::sh2 {
 
-/// \name SH2 debug instructions
-//@{
+// SH2 debug instructions
 auto badOpcode_d(u32 pc, u16 opcode) -> std::string;
 auto add_d(u32 pc, u16 opcode) -> std::string;
 auto addi_d(u32 pc, u16 opcode) -> std::string;
@@ -176,6 +171,5 @@ auto xor_op_d(u32 pc, u16 opcode) -> std::string;
 auto xori_d(u32 pc, u16 opcode) -> std::string;
 auto xorm_d(u32 pc, u16 opcode) -> std::string;
 auto xtrct_d(u32 pc, u16 opcode) -> std::string;
-//@}
 
 } // namespace saturnin::sh2

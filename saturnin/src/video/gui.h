@@ -16,12 +16,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	gui.h
-///
-/// \brief	Declares everything related to GUI display.
-///
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares everything related to GUI display.
 
 #pragma once
 
@@ -56,263 +51,61 @@ struct GuiConfiguration {
     bool show_benchmarks          = false;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn void showImguiDemoWindow(bool show_window);
-///
-/// \brief  Displays the imgui demo window.
-///
-/// \author Runik
-/// \date   24/10/2019
-///
-/// \param  show_window True to display the window.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the imgui demo window.
 void showImguiDemoWindow(bool show_window);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showCoreWindow(GuiConfiguration& conf, core::EmulatorContext& state);
-///
-/// \brief	Displays the core window.
-///
-/// \author	Runik
-/// \date	24/10/2019
-///
-/// \param [in,out]	conf 	The GUI configuration.
-/// \param [in,out]	state	The emulator context.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the core window.
 void showCoreWindow(GuiConfiguration& conf, core::EmulatorContext& state);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showMainMenu(GuiConfiguration& conf, core::EmulatorContext& state);
-///
-/// \brief	Shows the main menu in the main window
-///
-/// \author	Runik
-/// \date	10/02/2021
-///
-/// \param [in,out]	conf 	The GUI configuration.
-/// \param [in,out]	state	The emulator context.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Shows the main menu in the main window
 void showMainMenu(GuiConfiguration& conf, core::EmulatorContext& state);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void formatStvPlayerControls(const u8 second_column_offset, const std::vector<core::PeripheralKey>& keys,
-/// core::StvPlayerControls& controls, const u8 player_number);
-///
-/// \brief	Format ST-V player controls
-///
-/// \author	Runik
-/// \date	13/02/2024
-///
-/// \param 		   	second_column_offset	The second column offset.
-/// \param 		   	keys					The keys.
-/// \param [in,out]	controls				The configuration to load.
-/// \param 		   	player_number			The player number.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Format ST-V player controls
 void formatStvPlayerControls(const u8                                second_column_offset,
                              const std::vector<core::PeripheralKey>& keys,
                              core::StvPlayerControls&                controls,
                              const u8                                player_number);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showRenderingWindow(core::EmulatorContext& state);
-///
-/// \brief	Displays the rendering window.
-///
-/// \author	Runik
-/// \date	24/10/2019
-///
-/// \param [in,out]	state	The emulator context.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the rendering window.
 void showRenderingWindow(core::EmulatorContext& state);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showLogWindow(const core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Displays the log window.
-///
-/// \author	Runik
-/// \date	24/10/2019
-///
-/// \param 		   	state 	The emulator context.
-/// \param [in,out]	opened	True will display the window.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the log window.
 void showLogWindow(const core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showDebugSh2Window(core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Displays the debug window for both SH2.
-///
-/// \author	Runik
-/// \date	06/04/2020
-///
-/// \param [in,out]	state 	The emulator context.
-/// \param [in,out]	opened	True will display the window.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the debug window for both SH2.
 void showDebugSh2Window(core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showDebugMemoryEditorWindow(core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Displays the memory editor window from the debug menu.
-///
-/// \author	Runik
-/// \date	27/04/2020
-///
-/// \param [in,out]	state 	The emulator state.
-/// \param [in,out]	opened	If non-null, true if opened.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the memory editor window from the debug menu.
 void showDebugMemoryEditorWindow(core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showDebugMemoryDumpWindow(core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Displays the memory dump window from the debug menu.
-///
-/// \author	Runik
-/// \date	19/01/2023
-///
-/// \param [in,out]	state 	The emulator state.
-/// \param [in,out]	opened	If non-null, true if opened.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the memory dump window from the debug menu.
 void showDebugMemoryDumpWindow(core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showDebugVdp1Window(core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Displays the VDP1 window from the debug menu.
-///
-/// \author	Runik
-/// \date	10/06/2021
-///
-/// \param [in,out]	state 	The emulator state.
-/// \param [in,out]	opened	If non-null, true if opened.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the VDP1 window from the debug menu.
 void showDebugVdp1Window(core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showDebugVdp2Window(core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Displays the VDP2 window from the debug menu.
-///
-/// \author	Runik
-/// \date	21/02/2021
-///
-/// \param [in,out]	state 	The emulator state.
-/// \param [in,out]	opened	If non-null, true if opened.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the VDP2 window from the debug menu.
 void showDebugVdp2Window(core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showDebugSmpcWindow(core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Displays the SMPC window from the debug menu.
-///
-/// \author	Runik
-/// \date	21/02/2021
-///
-/// \param [in,out]	state 	The emulator state.
-/// \param [in,out]	opened	If non-null, true if opened.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the SMPC window from the debug menu.
 void showDebugSmpcWindow(core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showDebugTexturesWindow(core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Displays the textures window from the debug menu.
-///
-/// \author	Runik
-/// \date	22/04/2022
-///
-/// \param [in,out]	state 	The emulator state.
-/// \param [in,out]	opened	If non-null, true if opened.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays the textures window from the debug menu.
 void showDebugTexturesWindow(core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showFileLoadBinaryWindow(GuiConfiguration& conf, core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Displays load binary window from the file menu.
-///
-/// \author	Runik
-/// \date	12/08/2021
-///
-/// \param [in,out]	conf  	The GUI configuration.
-/// \param [in,out]	state 	The emulator state.
-/// \param [in,out]	opened	If non-null, true if opened.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Displays load binary window from the file menu.
 void showFileLoadBinaryWindow(GuiConfiguration& conf, core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void showBenchmarkWindow(const core::EmulatorContext& state, bool* opened);
-///
-/// \brief	Shows the benchmark window
-///
-/// \author	Runik
-/// \date	21/06/2022
-///
-/// \param 		   	state 	The emulator context.
-/// \param [in,out]	opened	If non-null, true if opened.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Shows the benchmark window
 void showBenchmarkWindow(const core::EmulatorContext& state, bool* opened);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn void buildGui(core::EmulatorContext& state);
-///
-/// \brief  Builds a graphical user interface.
-///
-/// \author Runik
-/// \date   24/10/2019
-///
-/// \param [in,out] state   The emulator context.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Builds a graphical user interface.
 void buildGui(core::EmulatorContext& state);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn void addTextureToDrawList(s32 texture, u32 width, u32 height, u8 alpha);
-///
-/// \brief  Adds the rendered texture to the draw list.
-///
-/// \author Runik
-/// \date   24/10/2019
-///
-/// \param  texture The texture add.
-/// \param  width   Width of the texture.
-/// \param  height  Height of the texture.
-/// \param  alpha   The alpha.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Adds the rendered texture to the draw list.
 void addTextureToDrawList(s32 texture, u32 width, u32 height, u8 alpha);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn auto getMouseCoordinates(core::EmulatorContext& state) -> Coord;
-///
-/// \brief  Returns mouse coordinates in the ImGui window
-///
-/// \author Runik
-/// \date   21/01/2021
-///
-/// \param [in,out] state   The emulator context.
-///
-/// \returns    The mouse coordinates.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Returns mouse coordinates in the ImGui window
 auto getMouseCoordinates(core::EmulatorContext& state) -> Coord;
 
 } // namespace saturnin::gui

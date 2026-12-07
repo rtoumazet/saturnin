@@ -28,16 +28,10 @@ namespace saturnin::video {
 class Vdp1Part;
 enum class FboTextureType : u8;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class	RenderInterface
-///
-/// \brief	Platform-agnostic rendering interface.
-///
-/// Every backend (OpenGL 3.3, OpenGL 4.3 compute, ...) implements it, and the rest of the
-/// application talks only to this interface. Only the surface actually used by call sites is
-/// declared here; everything else stays private to the concrete backend.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Platform-agnostic rendering interface.
+// Every backend (OpenGL 3.3, OpenGL 4.3 compute, ...) implements it, and the rest of the
+// application talks only to this interface. Only the surface actually used by call sites is
+// declared here; everything else stays private to the concrete backend.
 class RenderInterface {
   public:
     RenderInterface()                                  = default;

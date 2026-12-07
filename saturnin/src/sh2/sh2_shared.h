@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	sh2_shared.h
-///
-/// \brief	SH2 shared definitions and functions.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// SH2 shared definitions and functions.
 
 #pragma once
 
@@ -32,8 +28,8 @@ namespace saturnin::sh2 {
 // Forward declaration
 class Sh2;
 
-constexpr auto instructions_number = u8{142};      ///< Total number of SH2 instructions used.
-constexpr auto opcodes_lut_size    = u32{0x10000}; ///< Size of the opcodes lookup table
+constexpr auto instructions_number = u8{142};      // Total number of SH2 instructions used.
+constexpr auto opcodes_lut_size    = u32{0x10000}; // Size of the opcodes lookup table
 
 enum class Sh2Instruction {
     nop,
@@ -180,21 +176,13 @@ enum class Sh2Instruction {
     xtrct
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct	Sh2InstructionDetail
-///
-/// \brief	Defines the details of a SH2 instruction.
-///
-/// \author	Runik
-/// \date	23/05/2023
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Defines the details of a SH2 instruction.
 struct Sh2InstructionDetail {
-    u16  mask;                     ///< Instruction mask.
-    u16  opcode;                   ///< Instruction opcode.
-    bool is_simple;                ///< True if this instruction isn't a jump or doesn't modify system registers.
-    bool illegal_instruction_slot; ///< True if the instruction can't be used in a delay slot.
-    bool is_subroutine_call;       ///< True if the instruction calls a subroutine.
+    u16  mask;                     // Instruction mask.
+    u16  opcode;                   // Instruction opcode.
+    bool is_simple;                // True if this instruction isn't a jump or doesn't modify system registers.
+    bool illegal_instruction_slot; // True if the instruction can't be used in a delay slot.
+    bool is_subroutine_call;       // True if the instruction calls a subroutine.
 };
 
 // clang-format off
@@ -346,13 +334,11 @@ static const auto opcodes_table = InstructionsDetails{
 };
 // clang-format on
 
-/// \name Opcode decoding helpers
-//@{
+// Opcode decoding helpers
 inline auto xn00(const u16 inst) -> u8 { return static_cast<u8>((inst & 0x0F00) >> 8); }
 inline auto x0n0(const u16 inst) -> u8 { return static_cast<u8>((inst & 0x00F0) >> 4); }
 inline auto xnnn(const u16 inst) -> u16 { return (inst & 0xFFF); }
 inline auto x0nn(const u16 inst) -> u8 { return static_cast<u8>(inst & 0xFFu); }
 inline auto x00n(const u16 inst) -> u8 { return static_cast<u8>(inst & 0xF); }
-//@}
 
 } // namespace saturnin::sh2

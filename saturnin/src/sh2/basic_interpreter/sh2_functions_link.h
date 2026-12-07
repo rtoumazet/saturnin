@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	sh2_functions_link.h
-///
-/// \brief	Declares the link between a SH2 instruction and its related function.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares the link between a SH2 instruction and its related function.
 
 #pragma once
 
@@ -31,17 +27,12 @@
 
 namespace saturnin::sh2::basic_interpreter {
 
-using ExecuteType            = void (*)(Sh2&); ///< Type of execute functions
+using ExecuteType            = void (*)(Sh2&); // Type of execute functions
 using InstructionsToFuncExec = std::unordered_map<Sh2Instruction, ExecuteType>;
 
 // clang-format off
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \var inst_to_func
-/// 	   
-/// \brief (Immutable) Link between a SH2 instruction and the related function.
-/// 	   
-////////////////////////////////////////////////////////////////////////////////////////////////
+// (Immutable) Link between a SH2 instruction and the related function.
 static const auto inst_to_exec = InstructionsToFuncExec{   
     { Sh2Instruction::nop,      &BasicInterpreter::nop,     },
     { Sh2Instruction::add,      &BasicInterpreter::add,     },
@@ -187,7 +178,6 @@ static const auto inst_to_exec = InstructionsToFuncExec{
     { Sh2Instruction::xtrct,    &BasicInterpreter::xtrct   }
  };
 // clang-format on
-
-static std::array<ExecuteType, opcodes_lut_size> opcodes_lut; ///< The opcodes LUT, used for instruction fast fetching
+static std::array<ExecuteType, opcodes_lut_size> opcodes_lut; // The opcodes LUT, used for instruction fast fetching
 
 } // namespace saturnin::sh2::basic_interpreter

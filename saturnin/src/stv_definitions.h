@@ -16,12 +16,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	stv_definitions.h
-///
-/// \brief	ST-V roms definitions.
-///
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// ST-V roms definitions.
 
 #pragma once
 
@@ -104,7 +99,7 @@ using Stv_rom_data = struct { // ST-V ROM data structure
     std::string version;      // version
 };
 
-/// ST-V roms list array
+// ST-V roms list array
 // clang-format off
 constexpr auto stv_rom_list_size = u8{ 61 };
 static const auto stv_rom_list = std::array<Stv_rom_data, stv_rom_list_size>

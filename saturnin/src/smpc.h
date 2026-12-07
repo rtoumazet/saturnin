@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	smpc.h
-///
-/// \brief	Declares everything related to the System Manager & Peripheral Control (SMPC).
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares everything related to the System Manager & Peripheral Control (SMPC).
 
 #pragma once
 
@@ -39,36 +35,26 @@
 namespace saturnin::core {
 
 enum class AreaCode : u8 {
-    japan                      = 0x1, ///< Japan
-    asia_ntsc                  = 0x2, ///< Taiwan, Philippines
-    north_america              = 0x4, ///< USA, Canada, Mexico
-    central_south_america_ntsc = 0x5, ///< Brazil
-    korea                      = 0x6, ///< South Korea
-    asia_pal                   = 0xA, ///< East Asia, China, Middle East
-    europe_pal                 = 0xC, ///< Europe, Australia, South Africa
+    japan                      = 0x1, // Japan
+    asia_ntsc                  = 0x2, // Taiwan, Philippines
+    north_america              = 0x4, // USA, Canada, Mexico
+    central_south_america_ntsc = 0x5, // Brazil
+    korea                      = 0x6, // South Korea
+    asia_pal                   = 0xA, // East Asia, China, Middle East
+    europe_pal                 = 0xC, // Europe, Australia, South Africa
     central_south_america_pal  = 0xD
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum   SystemClock
-///
-/// \brief  System clock values.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// System clock values.
 enum class SystemClock : u32 {
-    not_set  = 0,        ///< not set
-    ntsc_320 = 26842600, ///< NTSC 320 horizontal dot
-    ntsc_352 = 28636400, ///< NTSC 352 horizontal dot
-    pal_320  = 26656400, ///< PAL 320 horizontal dot
-    pal_352  = 28437500  ///< PAL 352 horizontal dot
+    not_set  = 0,        // not set
+    ntsc_320 = 26842600, // NTSC 320 horizontal dot
+    ntsc_352 = 28636400, // NTSC 352 horizontal dot
+    pal_320  = 26656400, // PAL 320 horizontal dot
+    pal_352  = 28437500  // PAL 352 horizontal dot
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum   PeripheralKeys
-///
-/// \brief  Keys.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Keys.
 enum class PeripheralKey : u16 {
     key_unknown = 0,
 
@@ -182,27 +168,14 @@ enum class PeripheralKey : u16 {
     key_menu          = GLFW_KEY_MENU
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum   PeripheralLayout
-///
-/// \brief  Peripheral layout values.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Peripheral layout values.
 enum class PeripheralLayout {
-    empty_layout,   ///< Empty layout, nothing is mapped
-    default_layout, ///< Default layout
-    current_layout  ///< Currently mapped layout
+    empty_layout,   // Empty layout, nothing is mapped
+    default_layout, // Default layout
+    current_layout  // Currently mapped layout
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct SaturnDigitalPad
-///
-/// \brief  Mapping between the Saturn Digital Pad and the host.
-///
-/// \author Runik
-/// \date   15/12/2019
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Mapping between the Saturn Digital Pad and the host.
 struct SaturnDigitalPad {
     PeripheralKey direction_left;
     PeripheralKey direction_right;
@@ -222,29 +195,13 @@ struct SaturnDigitalPad {
     void fromConfig(std::vector<PeripheralKey> config);
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct SaturnPeripheralMapping
-///
-/// \brief  Peripheral mapping for the Saturn.
-///
-/// \author Runik
-/// \date   15/12/2019
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Peripheral mapping for the Saturn.
 struct SaturnPeripheralMapping {
     SaturnDigitalPad player_1;
     SaturnDigitalPad player_2;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct StvPlayerControls
-///
-/// \brief  Mapping between the ST-V player I/O and the host.
-///
-/// \author Runik
-/// \date   15/12/2019
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Mapping between the ST-V player I/O and the host.
 struct StvPlayerControls {
     PeripheralKey direction_left;
     PeripheralKey direction_right;
@@ -259,15 +216,7 @@ struct StvPlayerControls {
     void fromConfig(std::vector<PeripheralKey> config);
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct StvBoardControls
-///
-/// \brief  ST-V board controls.
-///
-/// \author Runik
-/// \date   15/12/2019
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// ST-V board controls.
 struct StvBoardControls {
     PeripheralKey service_switch;
     PeripheralKey test_switch;
@@ -280,15 +229,7 @@ struct StvBoardControls {
     void fromConfig(std::vector<PeripheralKey> config);
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct StvPeripheralMapping
-///
-/// \brief  Peripheral mapping for the ST-V.
-///
-/// \author Runik
-/// \date   15/12/2019
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Peripheral mapping for the ST-V.
 struct StvPeripheralMapping {
     StvBoardControls  board_controls;
     StvPlayerControls player_1;
@@ -305,15 +246,7 @@ enum class SaturnPeripheralId : u8 {
     saturn_keyboard        = 0x34
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct PeripheralData
-///
-/// \brief  Peripheral Data structure.
-///
-/// \author Runik
-/// \date   21/03/2020
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Peripheral Data structure.
 struct PeripheralData {
     SaturnPeripheralId saturn_peripheral_id{SaturnPeripheralId::unknown};
     u8                 data_size{};
@@ -321,12 +254,7 @@ struct PeripheralData {
     std::vector<u8>    peripheral_data_table;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \enum   PortStatus
-///
-/// \brief  [Multitap ID | Num. of connectors]
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// [Multitap ID | Num. of connectors]
 enum class PortStatus : u8 {
     unknown            = 0x00,
     not_connected      = 0xF0,
@@ -336,29 +264,13 @@ enum class PortStatus : u8 {
 
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct PortData
-///
-/// \brief  Port Data structure.
-///
-/// \author Runik
-/// \date   21/03/2020
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Port Data structure.
 struct PortData {
     PortStatus                  port_status{PortStatus::unknown};
     std::vector<PeripheralData> peripheral_data_table;
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \struct RtcTime
-///
-/// \brief  RTC time struct.
-///
-/// \author Runik
-/// \date   17/01/2020
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// RTC time struct.
 struct RtcTime {
     std::bitset<4> year_1000_bcd;
     std::bitset<4> year_100_bcd;
@@ -395,7 +307,6 @@ struct RtcTime {
 
 class Smpc {
   public:
-    //@{
     // Constructors / Destructors
     Smpc() = delete;
     explicit Smpc(EmulatorContext* ec) : modules_(ec) {};
@@ -404,243 +315,73 @@ class Smpc {
     auto operator=(const Smpc&) & -> Smpc& = delete;
     auto operator=(Smpc&&) & -> Smpc&      = delete;
     ~Smpc()                                = default;
-    //@}
 
     auto read(u32 addr) -> u8;
     auto rawRead(u32 addr) -> u8;
     void write(u32 addr, u8 data);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Smpc::listAvailableKeys() -> std::vector<PeripheralKey>;
-    ///
-    /// \brief  Returns the keyboard keys available.
-    ///
-    /// \author Runik
-    /// \date   03/01/2020
-    ///
-    /// \returns    A vector of PeripheralKey
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Returns the keyboard keys available.
     static auto listAvailableKeys() -> std::vector<PeripheralKey>;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::initializePeripheralMappings();
-    ///
-    /// \brief  Initializes the peripheral mappings for both Saturn and ST-V.
-    ///
-    /// \author Runik
-    /// \date   03/01/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes the peripheral mappings for both Saturn and ST-V.
     void initializePeripheralMappings();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Smpc::getSaturnPeripheralMapping() const -> SaturnPeripheralMapping;
-    ///
-    /// \brief  Returns the current Saturn peripheral mapping.
-    ///
-    /// \author Runik
-    /// \date   03/01/2020
-    ///
-    /// \return The saturn peripheral mapping.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Returns the current Saturn peripheral mapping.
     auto getSaturnPeripheralMapping() const -> SaturnPeripheralMapping;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Smpc::getStvPeripheralMapping() const -> StvPeripheralMapping;
-    ///
-    /// \brief  Returns the current ST-V peripheral mapping.
-    ///
-    /// \author Runik
-    /// \date   03/01/2020
-    ///
-    /// \return The stv peripheral mapping.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Returns the current ST-V peripheral mapping.
     auto getStvPeripheralMapping() const -> StvPeripheralMapping;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::initialize();
-    ///
-    /// \brief  Initializes the SMPC module.
-    ///
-    /// \author Runik
-    /// \date   18/03/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes the SMPC module.
     void initialize();
 
-    /// \name SMPC status accessors
-    ///@{
+    // SMPC status accessors
     auto isSlaveSh2On() const -> bool { return is_slave_sh2_on_; };
     auto isSoundOn() const -> bool { return is_sound_on_; };
-    ///@}
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::run(s8 cycles);
-    ///
-    /// \brief  Runs the SMPC module for the given cycles.
-    ///
-    /// \author Runik
-    /// \date   07/05/2020
-    ///
-    /// \param  cycles  The number of cycles to run.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Runs the SMPC module for the given cycles.
     void run(s8 cycles);
 
     [[nodiscard]] auto openglWindow() const -> GLFWwindow*;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Smpc::calculateCyclesNumber(const std::chrono::duration<double>& d) const -> u32;
-    ///
-    /// \brief  Calculates the number of cycles needed for the duration specified.
-    ///
-    /// \author Runik
-    /// \date   06/01/2020
-    ///
-    /// \param  d   duration.
-    ///
-    /// \return The number of cycles needed for the duration specified.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Calculates the number of cycles needed for the duration specified.
     auto calculateCyclesNumber(const std::chrono::duration<double>& d) const -> u32;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Smpc::getSystemClock() const -> u32;
-    ///
-    /// \brief  Gets current system clock.
-    ///
-    /// \author Runik
-    /// \date   07/05/2021
-    ///
-    /// \returns    The system clock in Hz.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets current system clock.
     auto getSystemClock() const -> u32;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Smpc::getRegisters() const -> const AddressToNameMap&;
-    ///
-    /// \brief  Gets registers content for debug purpose.
-    ///
-    /// \author Runik
-    /// \date   24/12/2021
-    ///
-    /// \returns    The registers content.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets registers content for debug purpose.
     [[nodiscard]] auto getRegisters() const -> const AddressToNameMap&;
 
   private:
     static constexpr u8 input_registers_number{7};
     static constexpr u8 output_registers_number{32};
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::reset();
-    ///
-    /// \brief  Resets the SMPC.
-    ///
-    /// \author Runik
-    /// \date   14/12/2019
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Resets the SMPC.
     void reset();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::setCommandDuration();
-    ///
-    /// \brief  Sets the SMPC command duration.
-    ///
-    /// \author Runik
-    /// \date   11/01/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Sets the SMPC command duration.
     void setCommandDuration();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::executeCommand();
-    ///
-    /// \brief  Executes the current SMPC command.
-    ///
-    /// \author Runik
-    /// \date   11/01/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Executes the current SMPC command.
     void executeCommand();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::getStatus();
-    ///
-    /// \brief  Gets the SMPC status.
-    ///
-    /// \author Runik
-    /// \date   19/01/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets the SMPC status.
     void getStatus();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::getPeripheralData();
-    ///
-    /// \brief  Gets peripheral data.
-    ///
-    /// \author Runik
-    /// \date   19/01/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets peripheral data.
     void getPeripheralData();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Smpc::generatePeripheralData(SaturnPeripheralId id) -> PeripheralData;
-    ///
-    /// \brief  Generates the peripheral data for a Saturn peripheral
-    ///
-    /// \author Runik
-    /// \date   26/03/2020
-    ///
-    /// \param  id  The Saturn peripheral to generate data for.
-    ///
-    /// \returns    The peripheral data.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Generates the peripheral data for a Saturn peripheral
     auto generatePeripheralData(SaturnPeripheralId id) -> PeripheralData;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::executeIntback();
-    ///
-    /// \brief  Executes Intback command.
-    ///
-    /// \author Runik
-    /// \date   19/01/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Executes Intback command.
     void executeIntback();
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::addToRegisterNameMap(u32 addr, const std::string& name);
-    ///
-    /// \brief  Adds an entry to the RegisterName map.
-    ///
-    /// \author Runik
-    /// \date   23/12/2021
-    ///
-    /// \param  addr    The address.
-    /// \param  name    The name.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Adds an entry to the RegisterName map.
     void addToRegisterNameMap(u32 addr, const std::string& name);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void Smpc::initializeRegisterNameMap();
-    ///
-    /// \brief  Initializes the map that links the register address to its name.
-    ///
-    /// \author Runik
-    /// \date   23/12/2021
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes the map that links the register address to its name.
     void initializeRegisterNameMap();
 
     // Initializes the ST-V EEPROM and loads its content.
@@ -651,76 +392,41 @@ class Smpc {
 
     EmulatorModules modules_;
 
-    SmpcRegs regs_{}; ///< Internal registers
+    SmpcRegs regs_{}; // Internal registers
 
-    SystemClock clock_{SystemClock::not_set}; ///< The system clock.
+    SystemClock clock_{SystemClock::not_set}; // The system clock.
 
-    SaturnPeripheralMapping saturn_mapping_{}; ///< Saturn paripheral mapping
-    StvPeripheralMapping    stv_mapping_{};    ///< ST-V peripheral mapping
+    SaturnPeripheralMapping saturn_mapping_{}; // Saturn paripheral mapping
+    StvPeripheralMapping    stv_mapping_{};    // ST-V peripheral mapping
 
-    s32 command_remaining_cycles_{}; ///< The command remaining cycles
+    s32 command_remaining_cycles_{}; // The command remaining cycles
 
-    bool is_master_sh2_on_{false};      ///< Master SH2 status
-    bool is_slave_sh2_on_{false};       ///< Slave SH2 status
-    bool is_sound_on_{false};           ///< Sound status
-    bool is_soft_reset_allowed_{false}; ///< NMI generation from reset button status
-    bool is_horizontal_res_352{false};  ///< Horizontal resolution (320/352)
-    bool is_cd_on_{false};              ///< CD status
+    bool is_master_sh2_on_{false};      // Master SH2 status
+    bool is_slave_sh2_on_{false};       // Slave SH2 status
+    bool is_sound_on_{false};           // Sound status
+    bool is_soft_reset_allowed_{false}; // NMI generation from reset button status
+    bool is_horizontal_res_352{false};  // Horizontal resolution (320/352)
+    bool is_cd_on_{false};              // CD status
 
-    bool            is_intback_processing_{false};             ///< Intback status
-    PortStatus      port_1_status_{PortStatus::not_connected}; ///< The port 1 status
-    PortStatus      port_2_status_{PortStatus::not_connected}; ///< The port 2 status
-    std::vector<u8> full_peripheral_data_table_;               ///< The full peripheral data table
+    bool            is_intback_processing_{false};             // Intback status
+    PortStatus      port_1_status_{PortStatus::not_connected}; // The port 1 status
+    PortStatus      port_2_status_{PortStatus::not_connected}; // The port 2 status
+    std::vector<u8> full_peripheral_data_table_;               // The full peripheral data table
 
-    std::array<u8, 0x4> smem_{}; ///< SMPC battery backupable memory (4B).
+    std::array<u8, 0x4> smem_{}; // SMPC battery backupable memory (4B).
 
     Eeprom eeprom_; // ST-V serial EEPROM, wired to the peripheral ports.
 
-    AddressToNameMap address_to_name_; ///< Link between a register address and its name.
+    AddressToNameMap address_to_name_; // Link between a register address and its name.
 };
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn auto getKeyName(PeripheralKey pk) -> std::string;
-///
-/// \brief  Gets printable name of the key.
-///
-/// \author Runik
-/// \date   30/12/2019
-///
-/// \param  pk  The key.
-///
-/// \return The key name.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Gets printable name of the key.
 auto getKeyName(PeripheralKey pk) -> std::string;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn auto getRtcTime() -> RtcTime;
-///
-/// \brief  Returns current time in SMPC RTC format (BCD).
-///
-/// \author Runik
-/// \date   18/01/2020
-///
-/// \return The RTC time.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Returns current time in SMPC RTC format (BCD).
 auto getRtcTime() -> RtcTime;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn auto isKeyPressed(PeripheralKey pk, GLFWwindow* window) -> bool;
-///
-/// \brief  Query if a key is pressed.
-///
-/// \author Runik
-/// \date   26/03/2020
-///
-/// \param          pk      The peripheral key to test.
-/// \param [in,out] window  If non-null, the OpenGL window.
-///
-/// \returns    True if key is pressed.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Query if a key is pressed.
 auto isKeyPressed(PeripheralKey pk, GLFWwindow* window) -> bool;
 
 } // namespace saturnin::core

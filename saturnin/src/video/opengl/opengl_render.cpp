@@ -194,15 +194,11 @@ void OpenglRender::renderByScreenPriority() {
 
     renderPartsLists(global_parts_list, opengl_->texturing()->getTextureArrayId());
 
-
-    
-
     // :TODO: Render the FBOs to the current framebuffer
     //std::ranges::reverse_view rv{opengl_->fbo_manager_.key_to_pool_index};
     //for (const auto& [key, index] : rv) {
     //    renderFboTexture(opengl_->fbo_manager_.texture_pool[index]);
     //}
-
     postRender();
 
     const auto notifyMainThread = [this, &global_parts_list]() {
@@ -452,7 +448,6 @@ void OpenglRender::renderVdp1DebugOverlay() {
     }
 
     //------ Post render --------//
-
     glDisable(GL_SCISSOR_TEST);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
@@ -596,7 +591,6 @@ void OpenglRender::displayFramebufferByScreenPriority(core::EmulatorContext& sta
     // - Render() itself must take care of rendering the different FBOs in order
     // - Find which FBO to use in the FBO priority list
     // - displayFramebuffer() must generate one PartList by layer + priority to display to the FBO
-
     MapOfPartsList global_parts_list;
 
     // Step one : get displayable layers

@@ -38,7 +38,6 @@ auto generateFunctionsWithParams2To3(std::string_view        func_template,
                                      GeneratedArray&         arr,
                                      const std::vector<int>& args) {
     // Part 1 & 2 are fixed, 3 & 4 variables.
-
     if (auto error = isArgsNumberCorrect(func_name, args.size(), 2); error.has_value()) { return *error; }
 
     constexpr auto    func_nb_max = 0x100;
@@ -63,7 +62,6 @@ auto generateFunctionsWithParams1To3(std::string_view        func_template,
                                      GeneratedArray&         arr,
                                      const std::vector<int>& args) {
     // Part 1 is fixed, 2, 3 & 4 are variables.
-
     if (auto error = isArgsNumberCorrect(func_name, args.size(), 1); error.has_value()) { return *error; }
 
     constexpr auto    func_nb_max = 0x1000;
@@ -91,7 +89,6 @@ template<>
 auto generateFunctions<FunctionType::ffff>(std::string_view func_name, GeneratedArray& arr, const std::vector<int>& args)
     -> std::string {
     // Opcode is directly specified.
-
     if (auto error = isArgsNumberCorrect(func_name, args.size(), 4); error.has_value()) { return *error; }
 
     auto func_template                      = R"(
@@ -130,7 +127,6 @@ template<>
 auto generateFunctions<FunctionType::fxxx>(std::string_view func_name, GeneratedArray& arr, const std::vector<int>& args)
     -> std::string {
     // Part 1 is fixed, 2, 3 & 4 are variables.
-
     auto func_template = R"(
 void call_{0:x}_{1:x}_{2:x}_{3:x}(Sh2& s){{
     FastInterpreter::{4}(s, 0x{1:x}{2:x}{3:x});
@@ -143,7 +139,6 @@ template<>
 auto generateFunctions<FunctionType::frxx>(std::string_view func_name, GeneratedArray& arr, const std::vector<int>& args)
     -> std::string {
     // Part 1 is fixed, 2, 3 & 4 are variables.
-
     auto func_template = R"(
 void call_{0:x}_{1:x}_{2:x}_{3:x}(Sh2& s){{
     FastInterpreter::{4}(s, 0x{1:x}, 0x{2:x}{3:x});
@@ -156,7 +151,6 @@ template<>
 auto generateFunctions<FunctionType::frff>(std::string_view func_name, GeneratedArray& arr, const std::vector<int>& args)
     -> std::string {
     // Part 1,3 & 4 are fixed, 2 is variable.
-
     if (auto error = isArgsNumberCorrect(func_name, args.size(), 3); error.has_value()) { return *error; }
 
     constexpr auto func_nb_max = 0x10;
@@ -181,7 +175,6 @@ template<>
 auto generateFunctions<FunctionType::frrx>(std::string_view func_name, GeneratedArray& arr, const std::vector<int>& args)
     -> std::string {
     // Part 1 is fixed, 2, 3 & 4 are variables.
-
     auto func_template = R"(
 void call_{0:x}_{1:x}_{2:x}_{3:x}(Sh2& s){{
     FastInterpreter::{4}(s, 0x{1:x}, 0x{2:x}, 0x{3:x});
@@ -194,7 +187,6 @@ template<>
 auto generateFunctions<FunctionType::frrf>(std::string_view func_name, GeneratedArray& arr, const std::vector<int>& args)
     -> std::string {
     // Part 1 & 4 are fixed, 2 & 3 variables.
-
     if (args.size() != 2) { return uti::format("Wrong number of arguments for {}", func_name); }
 
     constexpr auto    func_nb_max = 0x100;

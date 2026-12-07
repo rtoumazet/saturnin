@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	sh2_instructions.h
-///
-/// \brief	Declares SH2 instructions
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares SH2 instructions
 
 #pragma once
 
@@ -41,8 +37,7 @@ namespace saturnin::sh2::basic_interpreter {
 extern void badOpcode(Sh2& s);
 
 struct BasicInterpreter {
-    /// \name SH2 instructions
-    //@{
+    // SH2 instructions
     static void add(Sh2& s);
     static void addi(Sh2& s);
     static void addc(Sh2& s);
@@ -185,21 +180,10 @@ struct BasicInterpreter {
     static void xori(Sh2& s);
     static void xorm(Sh2& s);
     static void xtrct(Sh2& s);
-    //@}
 
     static void delaySlot(Sh2& s, u32 addr);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	void badOpcode(Sh2& s);
-    ///
-    /// \brief	Function called when an invalid opcode is reached.
-    ///
-    /// \author	Runik
-    /// \date	13/05/2023
-    ///
-    /// \param [in,out]	s	Sh2 processor to process.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Function called when an invalid opcode is reached.
     static void badOpcode(Sh2& s);
 
     static void execute(Sh2& s);
@@ -208,7 +192,7 @@ struct BasicInterpreter {
 };
 
 static std::array<bool, opcodes_lut_size>
-    illegal_instruction_lut; ///< The illegal instruction LUT, used for instruction fast fetching
+    illegal_instruction_lut; // The illegal instruction LUT, used for instruction fast fetching
 
 static std::array<bool, opcodes_lut_size> calls_subroutine_lut;
 

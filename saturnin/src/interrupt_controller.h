@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	interrupt_controller.h
-///
-/// \brief	Declares everything related to interrupt management.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares everything related to interrupt management.
 
 #pragma once
 
@@ -38,7 +34,7 @@ struct Interrupt {
     ScuRegs::Ist::EnumType<ScuRegs::Ist::InterruptEnable> status;
     std::string                                           name;
 
-    operator int() const { return vector; } ///< Internal conversion operator.
+    operator int() const { return vector; } // Internal conversion operator.
 };
 
 } // namespace saturnin::core

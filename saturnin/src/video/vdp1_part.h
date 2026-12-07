@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	vdp1_part.h
-///
-/// \brief	VDP1 part definition.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// VDP1 part definition.
 
 #pragma once
 
@@ -57,19 +53,10 @@ constexpr auto cmdxd_offset            = u8{0x18};
 constexpr auto cmdyd_offset            = u8{0x1a};
 constexpr auto cmdgrda_offset          = u8{0x1c};
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class  Vdp1Part
-///
-/// \brief  Defines a VDP1 part. This class cannot be inherited.
-///
-/// \author Runik
-/// \date   13/05/2021
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Defines a VDP1 part. This class cannot be inherited.
 class Vdp1Part {
   public:
-    ///@{
-    /// Constructors / Destructors
+    // Constructors / Destructors
     Vdp1Part() = default;
     Vdp1Part(const EmulatorModules& modules,
              const DrawType         type,
@@ -82,12 +69,10 @@ class Vdp1Part {
     auto operator=(const Vdp1Part&) & -> Vdp1Part& = default;
     auto operator=(Vdp1Part&&) & -> Vdp1Part&      = default;
     ~Vdp1Part()                                    = default;
-    ///@}
 
     static void SetLocalCoordinates(const s16 x, const s16 y);
 
-    ///@{
-    /// \name  Calculated coordinates.
+    // Calculated coordinates.
     auto calculatedXA() const -> s16;
     auto calculatedYA() const -> s16;
     auto calculatedXB() const -> s16;
@@ -96,115 +81,54 @@ class Vdp1Part {
     auto calculatedYC() const -> s16;
     auto calculatedXD() const -> s16;
     auto calculatedYD() const -> s16;
-    ///@}
 
-    ///@{
-    /// \name  Part registers
-    CmdCtrlType             cmdctrl_;       ///< Control words.
-    CmdLinkType             cmdlink_;       ///< Link specification.
-    CmdPmodType             cmdpmod_;       ///< Draw mode words.
-    CmdColrType             cmdcolr_;       ///< Color control word.
-    CmdSrcaType             cmdsrca_;       ///< Character address.
-    CmdSizeType             cmdsize_;       ///< Character size.
-    CmdVertexCoordinateType cmdxa_;         ///< Vertex coordinate data.
-    CmdVertexCoordinateType cmdya_;         ///< Vertex coordinate data.
-    CmdVertexCoordinateType cmdxb_;         ///< Vertex coordinate data.
-    CmdVertexCoordinateType cmdyb_;         ///< Vertex coordinate data.
-    CmdVertexCoordinateType cmdxc_;         ///< Vertex coordinate data.
-    CmdVertexCoordinateType cmdyc_;         ///< Vertex coordinate data.
-    CmdVertexCoordinateType cmdxd_;         ///< Vertex coordinate data.
-    CmdVertexCoordinateType cmdyd_;         ///< Vertex coordinate data.
-    CmdGrdaType             cmdgrda_;       ///< Gouraud shading table.
-    u32                     table_address_; ///< The table address.
-                                            ///@}
+    // Part registers
+    CmdCtrlType             cmdctrl_;       // Control words.
+    CmdLinkType             cmdlink_;       // Link specification.
+    CmdPmodType             cmdpmod_;       // Draw mode words.
+    CmdColrType             cmdcolr_;       // Color control word.
+    CmdSrcaType             cmdsrca_;       // Character address.
+    CmdSizeType             cmdsize_;       // Character size.
+    CmdVertexCoordinateType cmdxa_;         // Vertex coordinate data.
+    CmdVertexCoordinateType cmdya_;         // Vertex coordinate data.
+    CmdVertexCoordinateType cmdxb_;         // Vertex coordinate data.
+    CmdVertexCoordinateType cmdyb_;         // Vertex coordinate data.
+    CmdVertexCoordinateType cmdxc_;         // Vertex coordinate data.
+    CmdVertexCoordinateType cmdyc_;         // Vertex coordinate data.
+    CmdVertexCoordinateType cmdxd_;         // Vertex coordinate data.
+    CmdVertexCoordinateType cmdyd_;         // Vertex coordinate data.
+    CmdGrdaType             cmdgrda_;       // Gouraud shading table.
+    u32                     table_address_; // The table address.
 
-    CommonVdpData common_vdp_data_; ///< Data shared between different VDP parts.
+    CommonVdpData common_vdp_data_; // Data shared between different VDP parts.
 
-    ///@{
-    /// Accessors / mutators
+    // Accessors / mutators
     void debugHeader(std::string_view s) { debug_header_ = s; }
     auto debugHeader() const -> std::string { return debug_header_; }
-    ///@}
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto final::getDebugDetail() -> std::string;
-    ///
-    /// \brief  Returns the debug detail of the current part .
-    ///
-    /// \author Runik
-    /// \date   11/06/2021
-    ///
-    /// \returns    The debug detail of the part.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Returns the debug detail of the current part .
     auto getDebugDetail() -> std::string;
 
   private:
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void final::readParameters(Memory* m, const u32 address);
-    ///
-    /// \brief  Reads the parameters of the part, depending on its type.
-    ///
-    /// \author Runik
-    /// \date   13/05/2021
-    ///
-    /// \param [in,out] m       Pointer to the memory object, used for memory access.
-    /// \param          address The address of the table.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Reads the parameters of the part, depending on its type.
     void readParameters(Memory* m, const u32 address);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void final::generatePartData(const EmulatorModules& modules);
-    ///
-    /// \brief  Generates the current part data.
-    ///
-    /// \author Runik
-    /// \date   14/05/2021
-    ///
-    /// \param  modules The emulator modules.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Generates the current part data.
     void generatePartData(const EmulatorModules& modules);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn void final::calculatePriority(const EmulatorModules& modules);
-    ///
-    /// \brief  Calculates the priority of the part.
-    ///
-    /// \author Runik
-    /// \date   03/09/2021
-    ///
-    /// \param  modules The emulator modules.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Calculates the priority of the part.
     void calculatePriority(const EmulatorModules& modules);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn	auto final::getPriorityRegister(const EmulatorModules& modules, const u8 priority) const -> u8;
-    ///
-    /// \brief	Gets the priority register depending on dot data.
-    ///
-    /// \author	Runik
-    /// \date	16/09/2021
-    ///
-    /// \param 	modules 	The color mode.
-    /// \param 	priority	The priority.
-    ///
-    /// \returns	The priority register.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets the priority register depending on dot data.
     auto getPriorityRegister(const EmulatorModules& modules, const u8 priority) const -> u8;
 
     EmulatorModules modules_;
 
-    ///@{
-    /// Local coordinates
+    // Local coordinates
     static s16 local_coordinate_x_;
     static s16 local_coordinate_y_;
-    ///@}
 
-    std::string debug_header_{}; ///< Debug header of the part
+    std::string debug_header_{}; // Debug header of the part
 };
 
 void normalSpriteDraw(const EmulatorModules& modules, Vdp1Part& part);
@@ -215,18 +139,7 @@ void polyDraw(const EmulatorModules& modules, Vdp1Part& part, CmdCtrl::CommandSe
 // void polylineDraw(const EmulatorModules& modules, Vdp1Part& part);
 void lineDraw(const EmulatorModules& modules, Vdp1Part& part);
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn	void loadTextureData(const EmulatorModules& modules, Vdp1Part& part);
-///
-/// \brief	Loads texture data in a texture for the part.
-///
-/// \author	Runik
-/// \date	19/11/2022
-///
-/// \param 		   	modules	Emulator modules.
-/// \param [in,out]	part   	The Vdp1Part being processed.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Loads texture data in a texture for the part.
 void loadTextureData(const EmulatorModules& modules, Vdp1Part& part);
 
 // Reads gouraud data for the part.

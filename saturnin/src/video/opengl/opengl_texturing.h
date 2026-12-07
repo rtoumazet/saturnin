@@ -129,7 +129,6 @@ class OpenglTexturing {
     };
 
     // auto textureId
-
   private:
     Opengl* opengl_{nullptr};
 
@@ -142,7 +141,6 @@ class OpenglTexturing {
     FboTypeToId           fbo_type_to_id_;            // The framebuffer objects used in the app.
     FboTextureTypeToLayer fbo_texture_type_to_layer_{}; // Links the used FBO texture layer to a texture type. Index of the array
                                                       // is the layer, content is the type.
-
     LayerToCacheReloadState    layer_to_cache_reload_state_{};    // Stores if a layer needs its cache to be reloaded .
     LayerToTextureArrayIndexes layer_to_texture_array_indexes_{}; // Link between layers and texture array indexes.
 };

@@ -30,7 +30,6 @@ using util::toUnderlying;
 //--------------------------------------------------------------------------------------------------------------
 // CACHE methods
 //--------------------------------------------------------------------------------------------------------------
-
 void Vdp2::resetCacheState() const {
     modules_.memory()->was_vdp2_cram_accessed_ = false;
     for (auto& accessed : modules_.memory()->was_vdp2_page_accessed_) {

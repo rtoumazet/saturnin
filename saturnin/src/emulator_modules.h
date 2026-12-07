@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	emulator_modules.h
-///
-/// \brief	Declares accessors to the internal components of the emulator.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares accessors to the internal components of the emulator.
 
 #pragma once
 
@@ -32,8 +28,7 @@ namespace saturnin::core {
 
 class EmulatorModules {
   public:
-    ///@{
-    /// Constructors / Destructors
+    // Constructors / Destructors
     EmulatorModules() = default;
     EmulatorModules(EmulatorContext* ec) : context_(ec) {};
     EmulatorModules(const EmulatorModules&)                      = default;
@@ -41,10 +36,8 @@ class EmulatorModules {
     auto operator=(const EmulatorModules&) & -> EmulatorModules& = default;
     auto operator=(EmulatorModules&&) & -> EmulatorModules&      = default;
     ~EmulatorModules()                                           = default;
-    ///@}
 
-    ///@{
-    /// \name Internal modules accessors
+    // Internal modules accessors
     [[nodiscard]] auto context() const -> core::EmulatorContext*;
     [[nodiscard]] auto config() const -> core::Config*;
     [[nodiscard]] auto memory() const -> core::Memory*;
@@ -57,7 +50,6 @@ class EmulatorModules {
     [[nodiscard]] auto vdp1() const -> video::Vdp1*;
     [[nodiscard]] auto vdp2() const -> video::Vdp2*;
     [[nodiscard]] auto opengl() const -> video::Opengl*;
-    ///@}
 
   private:
     EmulatorContext* context_;

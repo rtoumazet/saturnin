@@ -22,20 +22,7 @@
 
 namespace ImGui {
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn static auto vectorGetter = [](void* vec, int idx, const char** out_text)
-///
-/// \brief  Function lambda allowing to use vector of strings in ImGui functions.
-///
-/// \author Runik
-/// \date   06/09/2018
-///
-/// \param          vec         Vector of data.
-/// \param [in,out] idx         Current index.
-/// \param [in,out] values      Returned value.
-///
-/// \return True if it succeeds.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function lambda allowing to use vector of strings in ImGui functions.
 static auto vectorGetter = [](void* vec, int idx, const char** out_text) {
     auto& vector = *static_cast<std::vector<std::string>*>(vec);
     if (idx < 0 || idx >= static_cast<int>(vector.size())) { return false; }

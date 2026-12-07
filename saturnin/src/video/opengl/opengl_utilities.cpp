@@ -211,7 +211,7 @@ auto initializeVao() -> std::tuple<u32, u32> {
     // Binding the VAO
     glBindVertexArray(vao);
 
-    //// Declaring vertex buffer data
+    // Declaring vertex buffer data
     glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
 
     // position pointer

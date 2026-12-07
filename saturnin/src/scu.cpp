@@ -37,7 +37,6 @@ namespace saturnin::core {
 // Write to VP1 registers (B-Bus) must use 2 bytes
 // Access to Workram L not possible
 // During DMA operation A -> B or B -> A, no CPU access to A-Bus
-
 Scu::Scu(EmulatorContext* ec) : modules_(ec) { initializeRegisters(); };
 
 auto Scu::read32(const u32 addr) const -> u32 {
@@ -259,7 +258,6 @@ void Scu::executeDma(DmaConfiguration& dc) {
                             break;
                     }
                     // auto source_array = modules_.memory()->getArray(read_address);
-
                     while (byte_counter < dc.transfer_byte_number) {
                         data = modules_.memory()->read<u8>((read_address & 0x7FFFFFFFu) + read_offset
                                                            + long_counter * read_address_add);
@@ -386,7 +384,6 @@ void Scu::executeDma(DmaConfiguration& dc) {
             auto read_address  = u32{};
             auto count         = u32{};
             //= (dc.transfer_byte_number == 0) ? 0x100000 : dc.transfer_byte_number;
-
             auto is_transfer_done = bool{false};
             while (!is_transfer_done) {
                 read_address  = modules_.memory()->read<u32>(execute_address_storage_buffer + 8);
@@ -767,7 +764,6 @@ void Scu::activateDma() {
     using Dxen = ScuRegs::Dxen;
 
     // Check for emptiness is done before the call.
-
     dmaSort();
 
     // Timing is not handled for now, DMA transfer is immediate

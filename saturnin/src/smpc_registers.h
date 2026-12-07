@@ -17,11 +17,7 @@
 // limitations under the License.
 //
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	smpc_registers.h
-///
-/// \brief	Declares SMPC onchip registers and related enums.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares SMPC onchip registers and related enums.
 
 #pragma once
 
@@ -33,8 +29,7 @@ namespace saturnin::core {
 
 namespace uti = saturnin::utilities;
 
-/// \name SH2 interface registers addresses
-//@{
+// SH2 interface registers addresses
 constexpr auto command_register          = u32{0x2010001F};
 constexpr auto status_register           = u32{0x20100061};
 constexpr auto status_flag               = u32{0x20100063};
@@ -83,68 +78,46 @@ constexpr auto port_data_register_1      = u32{0x20100075};
 constexpr auto port_data_register_2      = u32{0x20100077};
 constexpr auto io_select_register        = u32{0x2010007D};
 constexpr auto external_latch_register   = u32{0x2010007F};
-//@}
 
 constexpr u8 input_registers_number{7};
 constexpr u8 output_registers_number{32};
 
 struct SmpcRegs {
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	CommandRegister
-    ///
-    /// \brief	Command Register (COMREG).
-    ///
-    /// \author	Runik
-    /// \date	31/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Command Register (COMREG).
     struct Comreg {
         GENERATE_USING(Comreg, u8);
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   SmpcCommand
-        ///
-        /// \brief  SMPC commands definition.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // SMPC commands definition.
         enum class SmpcCommand : u8 {
             // Resetable commands
-            master_sh2_on       = 0x00, ///< MSHON command
-            slave_sh2_on        = 0x02, ///< SSHON command
-            slave_sh2_off       = 0x03, ///< SSHOFF command
-            sound_on            = 0x06, ///< SNDON command
-            sound_off           = 0x07, ///< SNDOFF command
-            cd_on               = 0x08, ///< CDDN command
-            cd_off              = 0x09, ///< CDOFF command
-            reset_entire_system = 0x0d, ///< SYSRES command
-            clock_change_352    = 0x0e, ///< CKCHG352 command
-            clock_change_320    = 0x0f, ///< CKCHG320 command
-            nmi_request         = 0x18, ///< NMIREQ command
-            reset_enable        = 0x19, ///< RESENAB command
-            reset_disable       = 0x1a, ///< RESDISA command
+            master_sh2_on       = 0x00, // MSHON command
+            slave_sh2_on        = 0x02, // SSHON command
+            slave_sh2_off       = 0x03, // SSHOFF command
+            sound_on            = 0x06, // SNDON command
+            sound_off           = 0x07, // SNDOFF command
+            cd_on               = 0x08, // CDDN command
+            cd_off              = 0x09, // CDOFF command
+            reset_entire_system = 0x0d, // SYSRES command
+            clock_change_352    = 0x0e, // CKCHG352 command
+            clock_change_320    = 0x0f, // CKCHG320 command
+            nmi_request         = 0x18, // NMIREQ command
+            reset_enable        = 0x19, // RESENAB command
+            reset_disable       = 0x1a, // RESDISA command
 
             // Non resetable commands
-            interrupt_back      = 0x10, ///< INTBACK command
-            smpc_memory_setting = 0x17, ///< SETSMEM command
+            interrupt_back      = 0x10, // INTBACK command
+            smpc_memory_setting = 0x17, // SETSMEM command
 
             // RTC command
-            time_setting = 0x16 ///< SETTIME command
+            time_setting = 0x16 // SETTIME command
         };
 
-        GENERATE_BIT_WITH_ENUM(comreg, 0, 0x1F, SmpcCommand); ///< SMPC command.
+        GENERATE_BIT_WITH_ENUM(comreg, 0, 0x1F, SmpcCommand); // SMPC command.
     };
     using ComregType = Reg<u8, Comreg>;
     ComregType comreg;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	Sr
-    ///
-    /// \brief	Status Register (SR).
-    ///
-    /// \author	Runik
-    /// \date	31/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Status Register (SR).
     struct Sr {
         GENERATE_USING(Sr, u8);
 
@@ -175,15 +148,7 @@ struct SmpcRegs {
     using SrType = Reg<u8, Sr>;
     SrType sr;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	StatusFlag
-    ///
-    /// \brief	Status Flag (SF).
-    ///
-    /// \author	Runik
-    /// \date	31/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Status Flag (SF).
     struct Sf {
         using PosType  = Pos<u8, Sf>;
         using BitsType = Bits<u8, Sf>;
@@ -195,56 +160,23 @@ struct SmpcRegs {
     using SfType = Reg<u8, Sf>;
     SfType sf;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	Ireg
-    ///
-    /// \brief	Input Register (IREGx).
-    ///
-    /// \author	Runik
-    /// \date	31/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Input Register (IREGx).
     struct Ireg {
         GENERATE_USING(Ireg, u8);
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   IntbackContinueRequest
-        ///
-        /// \brief  Intback Continue Request values.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // Intback Continue Request values.
         enum class IntbackContinueRequest : bool { not_requested = false, requested = true };
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   IntbackBreakRequest
-        ///
-        /// \brief  Intback Break Request values.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // Intback Break Request values.
         enum class IntbackBreakRequest : bool { not_requested = false, requested = true };
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   SmpcStatusAcquisition
-        ///
-        /// \brief  Status acquisition values.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // Status acquisition values.
         enum class SmpcStatusAcquisition : bool { status_not_returned = false, status_returned = true };
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   AcquisitionTimeOptimization
-        ///
-        /// \brief  Acquisition time optimizations values.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // Acquisition time optimizations values.
         enum class AcquisitionTimeOptimization : bool { optimized = false, not_optimized = true };
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   PeripheralDataEnable
-        ///
-        /// \brief  Peripheral data enable values.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // Peripheral data enable values.
         enum class PeripheralDataEnable : bool { peripheral_data_not_returned = false, peripheral_data_returned = true };
 
         static constexpr auto stac_pos = PosType(0); // Defines SMPC status acquisition (IREG0).
@@ -284,38 +216,20 @@ struct SmpcRegs {
     using IregType = Reg<u8, Ireg>;
     std::array<IregType, input_registers_number> ireg;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	OutputRegister
-    ///
-    /// \brief	Output Register (OREGx).
-    ///
-    /// \author	Runik
-    /// \date	31/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Output Register (OREGx).
     struct Oreg {
         GENERATE_USING(Oreg, u8);
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   ResetStatus
-        ///
-        /// \brief  Defines OREG0 - RESD bit values.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // Defines OREG0 - RESD bit values.
         enum class ResetStatus : bool {
-            enabled  = false, ///< Reset enabled.
-            disabled = true   ///< Reset disabled.
+            enabled  = false, // Reset enabled.
+            disabled = true   // Reset disabled.
         };
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   SetTime
-        ///
-        /// \brief  Defines OREG0 - STE bit values.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // Defines OREG0 - STE bit values.
         enum class SetTime : bool {
-            not_set_time = false, ///< Not SETTIME after SMPC cold reset.
-            set_time     = true   ///< SETTIME is done after SMPC cold reset.
+            not_set_time = false, // Not SETTIME after SMPC cold reset.
+            set_time     = true   // SETTIME is done after SMPC cold reset.
         };
 
         static constexpr auto bit_0_pos = PosType(0); // Bit 0 access.
@@ -372,15 +286,7 @@ struct SmpcRegs {
     using OregType = Reg<u8, Oreg>;
     std::array<OregType, output_registers_number> oreg;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	DataDirectionRegister
-    ///
-    /// \brief	Data Direction Register (DDRx).
-    ///
-    /// \author	Runik
-    /// \date	31/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Data Direction Register (DDRx).
     struct Ddr {
         GENERATE_USING(Ddr, u8);
 
@@ -396,15 +302,7 @@ struct SmpcRegs {
     DdrType ddr1;
     DdrType ddr2;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	PortDataRegister
-    ///
-    /// \brief	Port Data Register (PDRx).
-    ///
-    /// \author	Runik
-    /// \date	31/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Port Data Register (PDRx).
     struct Pdr {
         GENERATE_USING(Pdr, u8);
 
@@ -421,7 +319,7 @@ struct SmpcRegs {
 
         static constexpr auto pdr_mask = 0x7F;
 
-        /// \brief  Idle PDR2 value in ST-V mode : all pins released, switches being active low.
+        // Idle PDR2 value in ST-V mode : all pins released, switches being active low.
         static constexpr auto stv_pdr_mask = 0xFF;
 
         static constexpr auto pdr_shft = ShiftedType(pdr_mask, pdr_pos);
@@ -432,75 +330,41 @@ struct SmpcRegs {
     PdrType pdr1;
     PdrType pdr2;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	IOSelect
-    ///
-    /// \brief	I/O Select (IOSEL).
-    ///
-    /// \author	Runik
-    /// \date	31/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // I/O Select (IOSEL).
     struct IOSelect {
         GENERATE_USING(IOSelect, u8);
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   PeripheralPortMode
-        ///
-        /// \brief  IOSEL values.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // IOSEL values.
         enum class PeripheralPortMode : bool {
-            smpc_control_mode = false, ///< SMPC control mode. (initial)
-            sh2_direct_mode   = true,  ///< SH2 direct mode
+            smpc_control_mode = false, // SMPC control mode. (initial)
+            sh2_direct_mode   = true,  // SH2 direct mode
         };
 
-        GENERATE_BIT_WITH_ENUM(iosel1, 0, 0b1, PeripheralPortMode); ///< Peripheral port 1 mode.
-        GENERATE_BIT_WITH_ENUM(iosel2, 1, 0b1, PeripheralPortMode); ///< Peripheral port 2 mode.
+        GENERATE_BIT_WITH_ENUM(iosel1, 0, 0b1, PeripheralPortMode); // Peripheral port 1 mode.
+        GENERATE_BIT_WITH_ENUM(iosel2, 1, 0b1, PeripheralPortMode); // Peripheral port 2 mode.
     };
     using IOSelectType = Reg<u8, IOSelect>;
     IOSelectType iosel;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	ExternalLatchEnable
-    ///
-    /// \brief	External Latch Enable (EXLE).
-    ///
-    /// \author	Runik
-    /// \date	31/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // External Latch Enable (EXLE).
     struct Exle {
         GENERATE_USING(Exle, u8);
 
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-        /// \enum   ExternalLatch
-        ///
-        /// \brief  EXLE values.
-        ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+        // EXLE values.
         enum class ExternalLatch : bool {
-            disabled = false, ///< Disabled. (initial)
-            enabled  = true,  ///< Enabled
+            disabled = false, // Disabled. (initial)
+            enabled  = true,  // Enabled
         };
 
-        GENERATE_BIT_WITH_ENUM(exle1, 0, 0b1, ExternalLatch); ///< External latch 1 enable.
-        GENERATE_BIT_WITH_ENUM(exle2, 1, 0b1, ExternalLatch); ///< External latch 2 enable.
+        GENERATE_BIT_WITH_ENUM(exle1, 0, 0b1, ExternalLatch); // External latch 1 enable.
+        GENERATE_BIT_WITH_ENUM(exle2, 1, 0b1, ExternalLatch); // External latch 2 enable.
     };
     using ExleType = Reg<u8, Exle>;
     ExleType exle;
 };
 
 struct SaturnPadData {
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	SaturnStandardPad1stData
-    ///
-    /// \brief	First part of the standard Saturn PAD data.
-    ///
-    /// \author	Runik
-    /// \date	16/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // First part of the standard Saturn PAD data.
     struct SaturnStandardPad1stData {
         using PosType  = Pos<u8, SaturnStandardPad1stData>;
         using BitsType = Bits<u8, SaturnStandardPad1stData>;
@@ -525,15 +389,7 @@ struct SaturnPadData {
     };
     using SaturnStandardPad1stDataType = Reg<u8, SaturnStandardPad1stData>;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \struct	SaturnStandardPad2ndData
-    ///
-    /// \brief	Second part of the standard Saturn PAD data.
-    ///
-    /// \author	Runik
-    /// \date	16/03/2023
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Second part of the standard Saturn PAD data.
     struct SaturnStandardPad2ndData {
         using PosType  = Pos<u8, SaturnStandardPad2ndData>;
         using BitsType = Bits<u8, SaturnStandardPad2ndData>;

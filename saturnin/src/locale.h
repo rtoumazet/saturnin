@@ -16,11 +16,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \file	locale.h
-///
-/// \brief	Declares everything related to localization.
-////////////////////////////////////////////////////////////////////////////////////////////////////
+// Declares everything related to localization.
 
 #pragma once
 
@@ -33,18 +29,9 @@ class Catalog;
 }
 namespace saturnin::core {
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \class  Locale
-///
-/// \brief  Handles localization.
-///
-/// \author Runik
-/// \date   21/06/2018
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Handles localization.
 class Locale {
   public:
-    //@{
     // Constructors / Destructors
     // Locale()              = default;
     Locale(const Locale&)                      = delete;
@@ -52,76 +39,25 @@ class Locale {
     auto operator=(const Locale&) & -> Locale& = delete;
     auto operator=(Locale&&) & -> Locale&      = delete;
     ~Locale()                                  = default;
-    //@}
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Locale::getInstance() -> Locale&;
-    ///
-    /// \brief  Gets the singleton instance.
-    ///
-    /// \author Runik
-    /// \date   07/02/2020
-    ///
-    /// \return The instance.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets the singleton instance.
     static auto getInstance() -> Locale&;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn static auto Locale::initialize(const std::string& country) -> bool;
-    ///
-    /// \brief  Initializes the locales.
-    ///
-    /// \author Runik
-    /// \date   24/12/2017
-    ///
-    /// \return True if it succeeds.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Initializes the locales.
     auto initialize(const std::string& country) -> bool;
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn auto Locale::catalog() -> spiritless_po::Catalog*;
-    ///
-    /// \brief  Gets the catalog
-    ///
-    /// \author Runik
-    /// \date   17/01/2021
-    ///
-    /// \returns    Null if it fails, else a pointer to a spiritless_po::Catalog.
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Gets the catalog
     auto catalog() -> spiritless_po::Catalog*;
 
   private:
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-    /// \fn Locale::Locale() = default;
-    ///
-    /// \brief  Default constructor.
-    ///
-    /// \author Runik
-    /// \date   07/02/2020
-    ////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // Default constructor.
     Locale() = default;
 
-    std::unique_ptr<spiritless_po::Catalog> cat_; ///< Catalog of translated strings
+    std::unique_ptr<spiritless_po::Catalog> cat_; // Catalog of translated strings
 
 }; // class Locale
 
-////////////////////////////////////////////////////////////////////////////////////////////////////
-/// \fn auto tr(const std::string& str) -> std::string;
-///
-/// \brief  Translates the given string.
-///
-/// \author Runik
-/// \date   23/01/2018
-///
-/// \param  str The string to translate.
-///
-/// \returns    The translated string.
-////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// Translates the given string.
 auto tr(const std::string& str) -> std::string;
 
 }; // namespace saturnin::core
