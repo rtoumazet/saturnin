@@ -110,6 +110,12 @@ class Scsp {
     // A reference to the SCSP RAM area to allow access from external functions (like Musashi's)
     static auto ram() -> std::array<u8, core::sound_ram_size>&;
 
+    // True when the emulated machine is a ST-V one, the sound board then reaching the i/o board.
+    static auto isStvBoard() -> bool;
+
+    // JAMMA i/o board switch matrix byte, as read by the sound board.
+    static auto readStvJamma() -> u8;
+
   private:
     // SCSP memory accessors
     void               write8(u32 addr, u8 data) const;
@@ -128,9 +134,10 @@ class Scsp {
     static EmulatorModules external_access_modules_; // Used to get access to the soundram data from Musashi's functions
     EmulatorModules        modules_;
 
-    u16   samples_per_frame_{};  // Number of samples to be played in one frame. Depends on the frame duration
-    float m68k_cycles_ratio_{};  // The 68k cycles ratio relative to the sh2 cycles.
-    u32   elapsed_68k_cycles_{}; // The elapsed 68k cycles.
+    u16    samples_per_frame_{};     // Number of samples to be played in one frame. Depends on the frame duration
+    float  m68k_cycles_ratio_{};     // The 68k cycles ratio relative to the sh2 cycles.
+    u32    elapsed_68k_cycles_{};    // The elapsed 68k cycles.
+    double pending_68k_cycles_{};    // The 68k cycles converted from the sh2 cycles, not run yet.
 };
 
 } // namespace saturnin::sound

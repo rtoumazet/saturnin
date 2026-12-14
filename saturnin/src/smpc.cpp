@@ -885,23 +885,15 @@ auto Smpc::read(const u32 addr) -> u8 {
             return regs_.pdr1 >> SmpcRegs::Pdr::pdr_shft;
         case port_data_register_2:
             if (modules_.context()->hardwareMode() == HardwareMode::stv) {
-                // The ST-V bios polls PDR2 for the test/service switches, so they have to be
-                // sampled on each read : the JAMMA i/o board isn't read by every bios screen.
-                // The other pins are pulled up (bits 3 and 4 are forced high, the sound reset
-                // line being released).
+                // Nothing is connected to the SMPC pad port on a ST-V : the test and service
+                // switches belong to the JAMMA i/o board and are read on its own ports. The pins
+                // are therefore pulled up (bits 3 and 4 are forced high, the sound reset line
+                // being released), except the EEPROM data output line.
                 auto pdr2 = static_cast<u8>(SmpcRegs::Pdr::stv_pdr_mask);
 
                 // The EEPROM data output line is pulled up when the chip is not selected or not
                 // shifting out a word.
                 if (!eeprom_.dataOut()) { pdr2 &= static_cast<u8>(~SmpcRegs::Pdr::eeprom_do.bits()); }
-
-                const auto board = stv_mapping_.board_controls;
-                if (isKeyPressed(board.test_switch, openglWindow())) {
-                    pdr2 &= static_cast<u8>(~SmpcRegs::Pdr::test_sw.bits());
-                }
-                if (isKeyPressed(board.service_switch, openglWindow())) {
-                    pdr2 &= static_cast<u8>(~SmpcRegs::Pdr::serv_sw.bits());
-                }
 
                 return pdr2;
             }
@@ -971,10 +963,10 @@ void Smpc::write(const u32 addr, const u8 data) {
             break;
         case port_data_register_2:
             if (modules_.context()->hardwareMode() == HardwareMode::stv) {
-                // PDR2 bit 4 is the sound reset line (active low) : bit set means the
-                // reset is released, i.e. the sound is on.
+                // PDR2 bit 4 is the sound reset line : the bios asserts it during the sound
+                // initializations and releases it (value 0) before handing over to the game.
                 constexpr auto sound_status = u8{0x10};
-                if ((data & sound_status) > 0) {
+                if ((data & sound_status) == 0) {
                     Log::debug(Logger::smpc, tr("-=Sound ON=-"));
 
                     if (!is_sound_on_) {

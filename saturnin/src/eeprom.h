@@ -44,10 +44,11 @@ class Eeprom {
     // File holding the content of the chip, in the directory the emulator is run from.
     static constexpr auto file_name{"eeprom.bin"};
 
-    // Line positions in the SMPC PDR1 register.
-    static constexpr u8 chip_select_position{1};  // Chip select line.
-    static constexpr u8 serial_clock_position{2}; // Serial clock line.
-    static constexpr u8 data_in_position{3};      // Data input line.
+    // Line positions in the SMPC PDR1 register. Its bits 0 and 1 select the game of a multi-game
+    // cartridge, the EEPROM data output line being read back on bit 0 of PDR2.
+    static constexpr u8 chip_select_position{2};  // Chip select line.
+    static constexpr u8 serial_clock_position{3}; // Serial clock line.
+    static constexpr u8 data_in_position{4};      // Data input line.
 
     // Constructors / Destructors.
     Eeprom();

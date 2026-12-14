@@ -134,6 +134,9 @@ constexpr auto cache_address_area = AddressRange{0x60000000, 0x6FFFFFFF};
 // constexpr auto cache_data_1_address = AddressRange{0x80000000, 0x8FFFFFFF};
 constexpr auto cache_data_area = AddressRange{0xC0000000, 0xCFFFFFFF};
 
+// JAMMA i/o board port, in the sound board address space, holding the switch matrix status byte.
+constexpr auto stv_jamma_io_address = u32{0x00600000};
+
 // ST-V rom file description
 struct StvRomFile {
     std::string rom_name;
@@ -581,6 +584,8 @@ inline auto readStvIoByte(const Memory& m, const u32 addr) -> u8 {
             break;
         }
         case stv_io_port_c: {
+            // Coin chutes on bits 0 and 1, test and service switches on bits 2 and 3, start buttons
+            // on bits 4 and 5.
             const auto board = m.modules_.smpc()->getStvPeripheralMapping().board_controls;
             if (isKeyPressed(board.p1_coin_switch, m.modules_.context()->openglWindow())) {
                 data |= util::toUnderlying(StvIOPort::coin_switch_player1);
@@ -603,14 +608,34 @@ inline auto readStvIoByte(const Memory& m, const u32 addr) -> u8 {
             break;
         }
         case stv_io_port_d: {
-            data = rawRead<u8>(m.stv_io_, addr & stv_io_memory_mask);
-            data |= util::toUnderlying(StvIOPort::port_d);
-            break;
+            // The system output port is an output port : it reads back the value written by the SH2,
+            // it is not an active low input port.
+            return rawRead<u8>(m.stv_io_, addr & stv_io_memory_mask);
         }
         default: data = rawRead<u8>(m.stv_io_, addr & stv_io_memory_mask);
     }
 
     return ~data;
+}
+
+// JAMMA coin byte of the i/o board, mirrored in the shared sound ram block : coin chutes on bits 0
+// and 1. Active low.
+//
+// Only the coin chutes belong here : the bios polls this byte to account the credits, so putting
+// the test and service switches in it would add a credit for each poll while they are held. Those
+// two switches are read by the i/o board port c, which is the path the bios uses for the test menu.
+inline auto readStvJammaByte(const Memory& m) -> u8 {
+    const auto board = m.modules_.smpc()->getStvPeripheralMapping().board_controls;
+    auto       data  = u8{};
+
+    if (isKeyPressed(board.p1_coin_switch, m.modules_.context()->openglWindow())) {
+        data |= util::toUnderlying(StvIOPort::coin_switch_player1);
+    }
+    if (isKeyPressed(board.p2_coin_switch, m.modules_.context()->openglWindow())) {
+        data |= util::toUnderlying(StvIOPort::coin_switch_player2);
+    }
+
+    return static_cast<u8>(~data);
 }
 
 // Stv i/o read handler.

@@ -307,9 +307,9 @@ struct SmpcRegs {
         GENERATE_USING(Pdr, u8);
 
         static constexpr auto pdr_pos          = PosType(0);
+        static constexpr auto eeprom_do_pos    = PosType(0); // Defines EEPROM data output in ST-V mode (PDR2).
         static constexpr auto test_sw_pos      = PosType(1); // Defines Test switch in ST-V mode (PDR2).
         static constexpr auto serv_sw_pos      = PosType(2); // Defines Service switch in ST-V mode (PDR2).
-        static constexpr auto eeprom_do_pos    = PosType(3); // Defines EEPROM data output in ST-V mode (PDR2).
         static constexpr auto sound_status_pos = PosType(4); // Defines sound status in ST-V mode (PDR2).
 
         static constexpr auto test_sw      = BitsType(1, test_sw_pos);

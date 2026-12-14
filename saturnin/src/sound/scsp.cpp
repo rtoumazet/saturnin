@@ -62,17 +62,27 @@ void Scsp::reset() {
 }
 
 void Scsp::run(const u32 cycles) {
-    if (modules_.smpc()->isSoundOn()) {
-        const auto m68k_cycles = static_cast<u32>(cycles / m68k_cycles_ratio_);
-        elapsed_68k_cycles_ += m68k_cycles;
+    if (!modules_.smpc()->isSoundOn()) { return; }
 
-        // timers update
-        const auto elapsed_samples = elapsed_68k_cycles_ / m68k_cycles_per_sample;
-        scsp_update_timer(elapsed_samples);
-        elapsed_68k_cycles_ %= m68k_cycles_per_sample;
+    // The sh2 hands its cycles over one instruction at a time, which is almost always less than one
+    // 68k cycle : the converted cycles are accumulated and only run when they add up to a whole
+    // one. What the 68k core reports as used is deducted, as it can overshoot the granted budget by
+    // the length of a single instruction.
+    pending_68k_cycles_ += static_cast<double>(cycles) / m68k_cycles_ratio_;
 
-        m68k_execute(m68k_cycles);
+    auto m68k_cycles = u32{};
+    if (pending_68k_cycles_ >= 1.0) {
+        const auto used = m68k_execute(static_cast<s32>(pending_68k_cycles_));
+        pending_68k_cycles_ -= static_cast<double>(used);
+        m68k_cycles = static_cast<u32>(used);
     }
+
+    elapsed_68k_cycles_ += m68k_cycles;
+
+    // timers update
+    const auto elapsed_samples = elapsed_68k_cycles_ / m68k_cycles_per_sample;
+    scsp_update_timer(elapsed_samples);
+    elapsed_68k_cycles_ %= m68k_cycles_per_sample;
 }
 
 void Scsp::scspHostInterruptHandler() {
@@ -87,6 +97,14 @@ void Scsp::scsp68kInterruptHandler(const u32 level) { m68k_set_irq(level); }
 
 // static
 auto Scsp::ram() -> std::array<u8, core::sound_ram_size>& { return external_access_modules_.memory()->sound_ram_; }
+
+// static
+auto Scsp::isStvBoard() -> bool {
+    return external_access_modules_.context()->hardwareMode() == core::HardwareMode::stv;
+}
+
+// static
+auto Scsp::readStvJamma() -> u8 { return core::readStvJammaByte(*external_access_modules_.memory()); }
 
 auto Scsp::read8(const u32 addr) const -> u8 {
     auto local_addr = addr & sound_ram_mask;
@@ -167,6 +185,8 @@ void Scsp::calculate68KCyclesRatio() {
 
 // Musashi functions
 extern "C" void m68k_write_memory_8(u32 address, u32 value) {
+    // The jamma i/o board port is an input port : writing it has no effect.
+    if (Scsp::isStvBoard() && (address & ~u32{1}) == core::stv_jamma_io_address) { return; }
     address &= sound_ram_mask;
     // if (address == 0x700) __debugbreak();
     if (address < sound_ram_upper_boundary) {
@@ -177,6 +197,7 @@ extern "C" void m68k_write_memory_8(u32 address, u32 value) {
 }
 
 extern "C" void m68k_write_memory_16(u32 address, u32 value) {
+    if (Scsp::isStvBoard() && (address & ~u32{3}) == core::stv_jamma_io_address) { return; }
     address &= sound_ram_mask;
     // if (address == 0x700) __debugbreak();
     if (address < sound_ram_upper_boundary) {
@@ -187,6 +208,7 @@ extern "C" void m68k_write_memory_16(u32 address, u32 value) {
 }
 
 extern "C" void m68k_write_memory_32(u32 address, u32 value) {
+    if (Scsp::isStvBoard() && (address & ~u32{3}) == core::stv_jamma_io_address) { return; }
     address &= sound_ram_mask;
     // if (address == 0x700) __debugbreak();
     if (address < sound_ram_upper_boundary) {
@@ -197,6 +219,8 @@ extern "C" void m68k_write_memory_32(u32 address, u32 value) {
 }
 
 extern "C" auto m68k_read_memory_8(u32 address) -> u32 {
+    // The sound board reads the jamma switch matrix from the i/o board port.
+    if (Scsp::isStvBoard() && (address & ~u32{1}) == core::stv_jamma_io_address) { return Scsp::readStvJamma(); }
     address &= sound_ram_mask;
     // if (address == 0x700) __debugbreak();
     if (address < sound_ram_upper_boundary) { return rawRead<u8>(Scsp::ram(), address ^ 1); }
@@ -205,6 +229,8 @@ extern "C" auto m68k_read_memory_8(u32 address) -> u32 {
 }
 
 extern "C" auto m68k_read_memory_16(u32 address) -> u32 {
+    // The switch matrix byte sits on the i/o board port, reachable by the sound board.
+    if (Scsp::isStvBoard() && (address & ~u32{3}) == core::stv_jamma_io_address) { return Scsp::readStvJamma(); }
     address &= sound_ram_mask;
     // if (address == 0x700) __debugbreak();
     if (address < sound_ram_upper_boundary) { return swapEndianness<u16>(rawRead<u16>(Scsp::ram(), address)); }
@@ -213,6 +239,7 @@ extern "C" auto m68k_read_memory_16(u32 address) -> u32 {
 }
 
 extern "C" auto m68k_read_memory_32(u32 address) -> u32 {
+    if (Scsp::isStvBoard() && (address & ~u32{3}) == core::stv_jamma_io_address) { return Scsp::readStvJamma(); }
     address &= sound_ram_mask;
     // if (address == 0x700) __debugbreak();
     if (address < sound_ram_upper_boundary) { return util::swapWords(swapEndianness<u32>(rawRead<u32>(Scsp::ram(), address))); }
