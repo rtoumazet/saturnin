@@ -70,6 +70,24 @@ jobs:
         -DVCPKG_TARGET_TRIPLET=${{ env.VCPKG_DEFAULT_TRIPLET }}
         -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     
+    - name: Add unzip shim
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        if ! command -v unzip &>/dev/null; then
+          mkdir -p "$HOME/bin"
+          cat > "$HOME/bin/unzip" <<'EOF'
+          #!/bin/bash
+          # Minimal unzip shim using Windows bsdtar
+          archive="${@: -2:1}"
+          dest="${@: -1}"
+          /c/Windows/System32/tar.exe -xf "$archive" -C "$dest"
+          EOF
+          chmod +x "$HOME/bin/unzip"
+          export PATH="$HOME/bin:$PATH"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+        fi   
+    
     - name: Install Build Wrapper
       uses: SonarSource/sonarqube-scan-action/install-build-wrapper@v5
     
