@@ -76,15 +76,13 @@ jobs:
       run: |
         if ! command -v unzip &>/dev/null; then
           mkdir -p "$HOME/bin"
-          cat > "$HOME/bin/unzip" <<'EOF'
-          #!/bin/bash
-          # Minimal unzip shim using Windows bsdtar
-          archive="${@: -2:1}"
-          dest="${@: -1}"
-          /c/Windows/System32/tar.exe -xf "$archive" -C "$dest"
-          EOF
+          {
+            echo '#!/bin/bash'
+            echo 'archive="${@: -2:1}"'
+            echo 'dest="${@: -1}"'
+            echo '/c/Windows/System32/tar.exe -xf "$archive" -C "$dest"'
+          } > "$HOME/bin/unzip"
           chmod +x "$HOME/bin/unzip"
-          export PATH="$HOME/bin:$PATH"
           echo "$HOME/bin" >> "$GITHUB_PATH"
         fi   
     
