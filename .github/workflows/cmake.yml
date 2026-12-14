@@ -70,21 +70,55 @@ jobs:
         -DVCPKG_TARGET_TRIPLET=${{ env.VCPKG_DEFAULT_TRIPLET }}
         -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     
+    # Git Bash on the Windows runners has no `unzip`, but some actions call it, e.g.
+    # SonarSource/sonarqube-scan-action/install-build-wrapper runs:
+    #   unzip -o -d <dest> <archive>
+    # so the shim parses `-d <dir>` instead of guessing by position.
     - name: Add unzip shim
       if: runner.os == 'Windows'
       shell: bash
       run: |
-        if ! command -v unzip &>/dev/null; then
-          mkdir -p "$HOME/bin"
-          {
-            echo '#!/bin/bash'
-            echo 'archive="${@: -2:1}"'
-            echo 'dest="${@: -1}"'
-            echo '/c/Windows/System32/tar.exe -xf "$archive" -C "$dest"'
-          } > "$HOME/bin/unzip"
-          chmod +x "$HOME/bin/unzip"
-          echo "$HOME/bin" >> "$GITHUB_PATH"
-        fi   
+        if command -v unzip &>/dev/null; then
+          echo "unzip already available: $(command -v unzip)"
+          exit 0
+        fi
+
+        mkdir -p "$HOME/bin"
+        cat > "$HOME/bin/unzip" <<'SHIM'
+        #!/usr/bin/env bash
+        # Minimal `unzip` stand-in backed by the bsdtar bundled with Windows.
+        echo "unzip-shim: $*" >&2
+
+        dest=.
+        archive=
+        while [ $# -gt 0 ]; do
+          case $1 in
+            -d)  dest=$2; shift 2 ;;
+            -d*) dest=${1#-d}; shift ;;
+            -*)  shift ;;   # -o, -q, -n, -u, ... are no-ops here
+            *)   if [ -z "$archive" ]; then archive=$1; fi; shift ;;
+          esac
+        done
+
+        if [ -z "$archive" ]; then
+          echo "unzip-shim: no archive given" >&2
+          exit 1
+        fi
+        if [ ! -f "$archive" ]; then
+          echo "unzip-shim: archive '$archive' is not a file" >&2
+          exit 1
+        fi
+
+        [ -n "$dest" ] || dest=.
+        mkdir -p "$dest" || exit 1
+
+        tar_exe=/c/Windows/System32/tar.exe
+        [ -x "$tar_exe" ] || tar_exe=tar
+        exec "$tar_exe" -xf "$archive" -C "$dest"
+        SHIM
+
+        chmod +x "$HOME/bin/unzip"
+        echo "$HOME/bin" >> "$GITHUB_PATH"
     
     - name: Install Build Wrapper
       uses: SonarSource/sonarqube-scan-action/install-build-wrapper@v5
