@@ -4,7 +4,7 @@
     {
       "name": "external-build-root",
       "hidden": true,
-      "binaryDir": "H:/Dev/build/saturnin/${presetName}"
+      "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
       "name": "windows-x64-debug",
