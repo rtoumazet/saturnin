@@ -503,7 +503,7 @@ void mirrorData(u8* data, const u32 size, const u8 times_mirrored, const RomLoad
             case odd_interleaved: multiple = 2; break;
         }
         for (u8 i = 1; i <= times_mirrored; ++i) {
-            std::copy(data, data + size * multiple - 1, data + (i * size * multiple));
+            std::copy(data, data + size * multiple, data + (i * size * multiple));
         }
     }
 }

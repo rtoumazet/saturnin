@@ -116,16 +116,53 @@ auto Vdp1::getDebugDrawList() const -> std::vector<std::string> {
 void Vdp1::updateResolution() { color_ram_address_offset_ = modules_.vdp2()->getSpriteColorAddressOffset(); };
 
 void Vdp1::populateRenderData() {
-    auto current_table_address = vdp1_ram_start_address;
-    auto next_table_address    = current_table_address;
-    auto return_address        = u32{};
-    auto cmdctrl               = CmdCtrlType{modules_.memory()->read<u16>(current_table_address + cmdctrl_offset)};
-    auto cmdlink               = CmdLinkType{modules_.memory()->read<u16>(current_table_address + cmdlink_offset)};
+    using Edsr = Vdp1Regs::Edsr;
+
+    // A new drawing starts: the end bit has not been fetched yet.
+    regs_.edsr.upd(Edsr::cef_enum, Edsr::CurrentEndBitFetchStatus::end_bit_not_fetched);
+
     vdp1_parts_.clear();
     // Texture::discardCache(modules_.opengl(), VdpType::vdp1);
     color_offset_ = modules_.vdp2()->getColorOffset(VdpLayer::sprite);
 
+    if (!walkCommandList(false)) {
+        // No end command was fetched: VDP1 VRAM doesn't hold a command list at this point (it can be
+        // used as RAM by a memory test, for instance). The hardware would scan its own VRAM and
+        // report nothing, so neither the end bit status nor the draw end interrupt is reported.
+        if (command_list_has_end_command_) { Log::warning(Logger::vdp1, tr("VDP1 command list has no end command")); }
+        command_list_has_end_command_ = false;
+        return;
+    }
+    command_list_has_end_command_ = true;
+
+    walkCommandList(true);
+
+    Log::debug(Logger::vdp1, tr("-= Draw End command =-"));
+
+    regs_.edsr.upd(Edsr::cef_enum, Edsr::CurrentEndBitFetchStatus::end_bit_fetched);
+    regs_.edsr.upd(Edsr::bef_enum, Edsr::BeforeEndBitFetchStatus::end_bit_fetched); // Needs rework
+
+    using namespace saturnin::core::interrupt_source;
+    Log::debug(Logger::vdp1, tr("Interrupt request"));
+    modules_.scu()->generateInterrupt(sprite_draw_end);
+    modules_.scu()->sendStartFactor(core::ScuRegs::Dxmd::StartingFactorSelect::sprite_draw_end);
+}
+
+auto Vdp1::walkCommandList(const bool build_parts) -> bool {
+    // A command list can't hold more entries than VDP1 VRAM does: consuming a whole VRAM pass
+    // without finding an end command means VDP1 VRAM doesn't hold a draw list.
+    constexpr auto max_commands_per_walk = core::vdp1_vram_size / u32{table_size};
+
+    auto current_table_address = vdp1_ram_start_address;
+    auto next_table_address    = current_table_address;
+    auto return_address        = u32{};
+    auto command_index         = u32{};
+    auto cmdctrl               = CmdCtrlType{modules_.memory()->read<u16>(current_table_address + cmdctrl_offset)};
+    auto cmdlink               = CmdLinkType{modules_.memory()->read<u16>(current_table_address + cmdlink_offset)};
+
     while ((cmdctrl >> CmdCtrl::end_enum) == CmdCtrl::EndBit::command_selection_valid) {
+        ++command_index;
+        if (command_index > max_commands_per_walk) { return false; }
         auto skip_table = false;
         switch (cmdctrl >> CmdCtrl::js_enum) {
             using enum CmdCtrl::JumpSelect;
@@ -179,7 +216,7 @@ void Vdp1::populateRenderData() {
             }
         }
 
-        if (!skip_table) {
+        if (!skip_table && build_parts) {
             switch (cmdctrl >> CmdCtrl::comm_enum) {
                 using enum CmdCtrl::CommandSelect;
                 case system_clipping: {
@@ -245,21 +282,13 @@ void Vdp1::populateRenderData() {
                 }
             }
         }
+        next_table_address    = vdp1VramCommandAddress(next_table_address);
         cmdctrl               = modules_.memory()->read<u16>(next_table_address + cmdctrl_offset);
         cmdlink               = CmdLinkType{modules_.memory()->read<u16>(next_table_address + cmdlink_offset)};
         current_table_address = next_table_address;
     }
 
-    Log::debug(Logger::vdp1, tr("-= Draw End command =-"));
-
-    using Edsr = Vdp1Regs::Edsr;
-    regs_.edsr.upd(Edsr::cef_enum, Edsr::CurrentEndBitFetchStatus::end_bit_fetched);
-    regs_.edsr.upd(Edsr::bef_enum, Edsr::BeforeEndBitFetchStatus::end_bit_fetched); // Needs rework
-
-    using namespace saturnin::core::interrupt_source;
-    Log::debug(Logger::vdp1, tr("Interrupt request"));
-    modules_.scu()->generateInterrupt(sprite_draw_end);
-    modules_.scu()->sendStartFactor(core::ScuRegs::Dxmd::StartingFactorSelect::sprite_draw_end);
+    return true;
 }
 
 auto Vdp1::read16(const u32 addr) const -> u16 {

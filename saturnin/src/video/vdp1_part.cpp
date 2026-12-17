@@ -62,7 +62,7 @@ Vdp1Part::Vdp1Part(const EmulatorModules& modules,
 };
 
 void Vdp1Part::readParameters(Memory* m, const u32 address) {
-    const auto ram_chunk = m->read(address, 0x20);
+    const auto ram_chunk = m->read(vdp1VramCommandAddress(address), 0x20);
     switch (cmdctrl_ >> CmdCtrl::comm_enum) {
         using enum CmdCtrl::CommandSelect;
         case system_clipping: {

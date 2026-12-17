@@ -24,8 +24,9 @@
 #include <array>                        // array
 #include <saturnin/src/emulator_defs.h> // u8, u16, u32
 #include <saturnin/src/emulator_modules.h>
-#include <saturnin/src/locale.h> // tr
-#include <saturnin/src/log.h>    // Log
+#include <saturnin/src/locale.h>           // tr
+#include <saturnin/src/log.h>              // Log
+#include <saturnin/src/memory_constants.h> // vdp1_ram_size, vdp1_ram_memory_mask
 #include <saturnin/src/video/vdp1_registers.h>
 #include <saturnin/src/video/vdp1_part.h> // Vdp1Part
 
@@ -39,6 +40,16 @@ using saturnin::core::EmulatorModules;
 
 constexpr auto vdp1_ram_start_address = u32{0x25c00000};
 constexpr auto table_size             = u8{0x20};
+
+// Masks an address into VDP1 VRAM. The VDP1 address counter wraps inside its own 512 KB VRAM,
+// so command and character fetches never leave it, even when the command list is garbage.
+// Room for a whole table entry is kept, so a 0x20-byte entry fetch can't read past the end.
+constexpr auto vdp1VramCommandAddress(const u32 addr) -> u32 {
+    constexpr auto max_entry_offset = core::vdp1_vram_size - u32{table_size};
+    auto           offset           = (addr - vdp1_ram_start_address) & core::vdp1_ram_memory_mask;
+    if (offset > max_entry_offset) { offset = max_entry_offset; }
+    return vdp1_ram_start_address + offset;
+}
 
 class Vdp1 {
   public:
@@ -122,6 +133,11 @@ class Vdp1 {
     // Populates data from the VDP1 memory before backend rendering.
     void populateRenderData();
 
+    // Walks the command list from the start of VDP1 VRAM and returns true if an end command was
+    // fetched. Rendering parts are only built when build_parts is true, so the list can be probed
+    // for its terminator without doing any drawing work.
+    auto walkCommandList(bool build_parts) -> bool;
+
     // Updates VDP1 resolution by reading internal registers.
     void updateResolution();
 
@@ -134,6 +150,8 @@ class Vdp1 {
 
     std::vector<Vdp1Part> vdp1_parts_;               // Storage of vdp1 rendering parts .
     u16                   color_ram_address_offset_{}; // The color ram address offset.
+
+    bool command_list_has_end_command_{true}; // Whether the last walked command list had an end command.
 
     ColorOffset color_offset_{}; // Current color offset configuration for the sprite layer.
 };
