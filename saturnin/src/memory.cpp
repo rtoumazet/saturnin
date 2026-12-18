@@ -508,7 +508,7 @@ void mirrorData(u8* data, const u32 size, const u8 times_mirrored, const RomLoad
     }
 }
 
-auto listAvailableStvGames() -> std::vector<StvGameConfiguration> {
+auto listAvailableStvGames(const std::string& roms_path) -> std::vector<StvGameConfiguration> {
     auto games = std::vector<StvGameConfiguration>{};
     games.push_back(defaultStvGame());
 
@@ -538,6 +538,12 @@ auto listAvailableStvGames() -> std::vector<StvGameConfiguration> {
                 rom.times_mirrored = u32{files[i][4]};
                 rom.rom_type       = config.getRomType(files[i][5]);
                 game.files.push_back(rom);
+            }
+
+            // Check if the rom zip file exists in the roms directory
+            if (!roms_path.empty()) {
+                const auto zip_path = fs::path{roms_path} / (game.zip_name + ".zip");
+                game.rom_present    = fs::exists(zip_path);
             }
 
             games.push_back(game);

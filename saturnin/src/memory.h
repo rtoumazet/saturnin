@@ -156,6 +156,7 @@ struct StvGameConfiguration {
     std::string             release_date;
     std::string             region;
     std::vector<StvRomFile> files;
+    bool                    rom_present = false; // true if the rom zip file exists in the roms directory
 };
 
 struct BinaryFileConfiguration {
@@ -383,7 +384,8 @@ class Memory {
 void mirrorData(u8* data, u32 size, u8 times_mirrored, RomLoad RomLoad);
 
 // Returns a vector with valid ST-V games configuration data from the ST-V directory.
-auto listAvailableStvGames() -> std::vector<StvGameConfiguration>;
+// roms_path is used to check if each game's rom zip file exists.
+auto listAvailableStvGames(const std::string& roms_path) -> std::vector<StvGameConfiguration>;
 
 // Returns the default ST-V game configuration.
 auto defaultStvGame() -> StvGameConfiguration;

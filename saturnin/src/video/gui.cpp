@@ -121,16 +121,27 @@ void showMainMenu(GuiConfiguration& conf, core::EmulatorContext& state) {
         // File
         if (ImGui::BeginMenu(tr("File").c_str())) {
             if (ImGui::BeginMenu(tr("Load ST-V rom").c_str())) {
-                auto games = core::listAvailableStvGames();
+                const std::string roms_path = state.config()->readValue(core::AccessKeys::cfg_paths_roms_stv);
+                auto games = core::listAvailableStvGames(roms_path);
 
                 static auto current_game_name = state.memory()->selectedStvGame().game_name;
 
                 if (ImGui::BeginCombo("##combo_games", current_game_name.c_str())) {
                     for (const auto& game : games) {
                         const bool is_selected = (current_game_name == game.game_name);
-                        if (ImGui::Selectable(game.game_name.c_str(), is_selected)) {
+                        const bool is_default  = (game.game_name == core::defaultStvGame().game_name);
+                        const bool is_selectable = is_default || game.rom_present;
+
+                        if (!is_selectable) {
+                            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                        }
+                        if (ImGui::Selectable(game.game_name.c_str(), is_selected,
+                                              is_selectable ? 0 : ImGuiSelectableFlags_Disabled)) {
                             state.memory()->selectedStvGame(game);
                             current_game_name = game.game_name;
+                        }
+                        if (!is_selectable) {
+                            ImGui::PopStyleColor();
                         }
 
                         // Set the initial focus when opening the combo
@@ -1569,9 +1580,6 @@ void showDebugVdp2Window(core::EmulatorContext& state, bool* opened) {
                     if (ImGui::Checkbox(scroll_screens.at(ss).c_str(), &disabled_layers[util::toUnderlying(ss)])) {
                         state.vdp2()->disableLayer(ss, disabled_layers[util::toUnderlying(ss)]);
                     }
-                    ImGui::SameLine();
-                    constexpr auto offset = 20;
-                    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + offset);
                 };
 
                 const auto child_size = ImVec2(580, 35);
@@ -1579,11 +1587,12 @@ void showDebugVdp2Window(core::EmulatorContext& state, bool* opened) {
                 ImGui::TextUnformatted(tr("Disable layers").c_str());
                 ImGui::SameLine();
                 addCheckbox(ScrollScreen::nbg0);
-                addCheckbox(ScrollScreen::nbg1);
-                addCheckbox(ScrollScreen::nbg2);
-                addCheckbox(ScrollScreen::nbg3);
-                addCheckbox(ScrollScreen::rbg0);
-                addCheckbox(ScrollScreen::rbg1);
+                for (const auto ss : {ScrollScreen::nbg1, ScrollScreen::nbg2, ScrollScreen::nbg3, ScrollScreen::rbg0, ScrollScreen::rbg1}) {
+                    ImGui::SameLine();
+                    constexpr auto offset = 20;
+                    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + offset);
+                    addCheckbox(ss);
+                }
 
                 ImGui::EndChild();
             }
