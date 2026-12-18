@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch: # Manual test run from the Actions tab; never publishes a release
+
+env:
+  BUILD_CONFIGURATION: Release
+  BUILD_PLATFORM: x64
+
+  VCPKG_DEFAULT_TRIPLET: x64-windows-static
+  VCPKG_INSTALLED_DIR: ${{ github.workspace }}/vcpkg_installed
+  VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/vcpkg-archives,readwrite
+
+  BUILD_DIR: build
+
+permissions:
+  contents: write # Required to create releases and upload assets (tag runs only)
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore from cache and install vcpkg
+      uses: lukka/run-vcpkg@v11
+      with:
+        vcpkgGitCommitId: '00c5775211f45cd08b37fce0484b4cb940e422ab' #2026.08.25
+        vcpkgDirectory: D:\a\saturnin\saturnin\vcpkg
+
+    - name: Cache vcpkg dependencies
+      uses: actions/cache@v4
+      with:
+        path: |
+          vcpkg_installed
+          vcpkg-archives
+        key: ${{ runner.os }}-vcpkg-${{ hashFiles('vcpkg.json') }}-x64-windows-static
+        restore-keys: ${{ runner.os }}-vcpkg-
+
+    - name: Install vcpkg dependencies
+      run: |
+        $VCPKG_ROOT/vcpkg install --triplet $VCPKG_DEFAULT_TRIPLET
+      shell: bash
+
+    - name: Configure CMake
+      shell: pwsh
+      run: >-
+        cmake -S . -B "${{ env.BUILD_DIR }}"
+        -G "Visual Studio 18 2026"
+        -A ${{ env.BUILD_PLATFORM }}
+        -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+        -DVCPKG_TARGET_TRIPLET=${{ env.VCPKG_DEFAULT_TRIPLET }}
+
+    - name: Build
+      run: cmake --build "${{ env.BUILD_DIR }}" --config ${{ env.BUILD_CONFIGURATION }} --parallel
+
+    - name: Package
+      shell: pwsh
+      run: >-
+        Compress-Archive -Path "${{ env.BUILD_DIR }}/bin/${{ env.BUILD_CONFIGURATION }}\*"
+        -DestinationPath "saturnin-${{ github.ref_name }}-windows-x64.zip"
+
+    # Always uploaded, including on manual workflow_dispatch runs,
+    # so the package can be tested without publishing anything.
+    - name: Upload package as artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: saturnin-${{ github.ref_name }}-windows-x64
+        path: saturnin-*.zip
+
+    # Only runs on tag pushes (refs/tags/v*), never on manual runs.
+    - name: Create GitHub release
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v2
+      with:
+        files: saturnin-*.zip
+        generate_release_notes: true
