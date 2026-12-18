@@ -194,7 +194,7 @@ void readColorBankMode16Colors(const EmulatorModules& modules,
     }
     checkColorCalculation(part);
     auto row = DataExtraction{};
-    for (u32 i = start_address; i < (start_address + texture_size); i += one_read_offset) {
+    for (u32 i = start_address; i < (start_address + texture_size / 2); i += one_read_offset) {
         row.as_4bits = modules.memory()->read<u32>(i);
         readDotColorBank16<T>(modules,
                               texture_data,
@@ -303,7 +303,7 @@ void readColorBankMode64Colors(const EmulatorModules& modules,
     }
     checkColorCalculation(part);
     auto row = DataExtraction{};
-    for (u32 i = start_address; i < (start_address + texture_size / one_read_offset); i += one_read_offset) {
+    for (u32 i = start_address; i < (start_address + texture_size); i += one_read_offset) {
         row.as_6bits = modules.memory()->read<u32>(i);
         readDotColorBank64<T>(modules,
                               texture_data,
@@ -355,7 +355,7 @@ void readColorBankMode128Colors(const EmulatorModules& modules,
     }
     checkColorCalculation(part);
     auto row = DataExtraction{};
-    for (u32 i = start_address; i < (start_address + texture_size / one_read_offset); i += one_read_offset) {
+    for (u32 i = start_address; i < (start_address + texture_size); i += one_read_offset) {
         row.as_7bits = modules.memory()->read<u32>(i);
         readDotColorBank128<T>(modules,
                                texture_data,
@@ -447,7 +447,7 @@ template void readColorBankMode256Colors<u32>(const EmulatorModules& modules,
 template<typename T>
 void readRgb32KColors(const EmulatorModules& modules, std::vector<u8>& texture_data, const u32 start_address, Vdp1Part& part) {
     constexpr auto one_read_offset_in_bytes = u8{4};
-    const auto     texture_size             = texture_data.capacity();
+    const auto     texture_size             = texture_data.capacity() / 2;
     if ((texture_size % 4) != 0) {
         // As we're reading 32 bits of data at a time (2 dots of 16 bits) we must ensure the data read is on 32 bits boundary.
         Log::warning(Logger::vdp1, "Texture size isn't a multiple of 4 !");
