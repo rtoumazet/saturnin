@@ -102,6 +102,10 @@ class OpenglRender : public RenderInterface {
   protected:
     Opengl* opengl_{nullptr};
 
+    // Renders parts into the currently bound framebuffer. Backends whose rasterizer writes to a
+    // hardcoded image target instead of the bound framebuffer (compute) must override this hook.
+    virtual void renderPartsToBoundFramebuffer(const PartsList& parts_list, u32 texture_id);
+
   private:
     Vdp1Part part_to_highlight_{}; // Part that will be highlighted during debug.
 

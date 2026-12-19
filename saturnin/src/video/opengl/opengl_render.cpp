@@ -454,6 +454,10 @@ void OpenglRender::renderVdp1DebugOverlay() {
     glBindFramebuffer(GLenum::GL_FRAMEBUFFER, 0);
 };
 
+void OpenglRender::renderPartsToBoundFramebuffer(const PartsList& parts_list, const u32 texture_id) {
+    renderParts(parts_list, texture_id);
+}
+
 void OpenglRender::renderVdp2DebugLayer(core::EmulatorContext& state) {
     //----------- Pre render -----------//
     glBindFramebuffer(GLenum::GL_FRAMEBUFFER, opengl_->texturing()->getFboId(FboType::vdp2_debug));
@@ -476,7 +480,7 @@ void OpenglRender::renderVdp2DebugLayer(core::EmulatorContext& state) {
         }
     }
 
-    if (!parts_list.empty()) { renderParts(parts_list, opengl_->texturing()->getTextureArrayId()); }
+    if (!parts_list.empty()) { renderPartsToBoundFramebuffer(parts_list, opengl_->texturing()->getTextureArrayId()); }
 
     //------ Post render --------//
     // Framebuffer is released

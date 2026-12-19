@@ -1712,7 +1712,7 @@ void showDebugVdp2Window(core::EmulatorContext& state, bool* opened) {
             ImGui::SameLine();
 
             ImGui::BeginGroup();
-            if (ImGui::BeginTabBar("Vdp2DebugTabBar", tab_bar_flags)) {
+            if (ImGui::BeginTabBar("Vdp2ScrollScreenTabBar", tab_bar_flags)) {
                 if (ImGui::BeginTabItem(tr("Details").c_str())) {
                     const auto& screen_data = state.vdp2()->getDebugScrollScreenData(current_screen);
                     if (screen_data.has_value()) {

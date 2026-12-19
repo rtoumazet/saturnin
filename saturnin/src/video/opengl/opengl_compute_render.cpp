@@ -399,6 +399,17 @@ void OpenglComputeRender::parityTest() {
                     static_cast<s32>(glGetError()));
 }
 
+void OpenglComputeRender::renderPartsToBoundFramebuffer(const PartsList& parts_list, const u32 texture_id) {
+    // renderParts() (the compute rasterizer) always writes to a hardcoded image target - the current
+    // render layer of the FBO texture array - and explicitly unbinds the framebuffer before
+    // dispatching, so it can never draw into the FBO a caller has bound. Debug views (VDP2 scroll
+    // screen viewer) render into the dedicated vdp2_debug FBO and rely on the bound framebuffer
+    // being respected: route them through the shader-based pipeline, which honors the binding.
+    // That pipeline is fully initialized by OpenglRender::initialize() and is already used as the
+    // reference renderer by the parity tests.
+    OpenglRender::renderParts(parts_list, texture_id);
+}
+
 void OpenglComputeRender::renderParts(const PartsList& parts_list, const u32 texture_id) {
     if (parts_list.empty()) { return; }
 

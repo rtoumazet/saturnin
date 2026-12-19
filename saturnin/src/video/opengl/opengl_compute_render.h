@@ -57,6 +57,10 @@ class OpenglComputeRender final : public OpenglRender {
     void postInitialize() override;
 
   private:
+    // Debug views render into a dedicated FBO, which the compute rasterizer cannot target (it writes
+    // to a hardcoded image): they go through the shader-based pipeline instead.
+    void renderPartsToBoundFramebuffer(const PartsList& parts_list, u32 texture_id) override;
+
     void selfTest();
     void parityTest();
     void liveParityCompare(const PartsList& parts, const u32 texture_id, const u8 compute_layer);
