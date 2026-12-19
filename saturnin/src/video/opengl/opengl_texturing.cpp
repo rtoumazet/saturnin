@@ -281,7 +281,7 @@ auto OpenglTexturing::readVertexes(const PartsList& parts) -> std::vector<Vertex
             auto vertex         = v;
             vertex.color_offset = p.color_offset;
 
-            if (opengl_tex.has_value()) {
+            if (opengl_tex.has_value() && opengl_tex->coords.size() >= 4) {
                 // Replace the corner texture coordinates by those of the OpenGL atlas subtexture.
                 if ((v.tex_coords.s == 0.0) && (v.tex_coords.t == 0.0)) {
                     vertex.tex_coords = opengl_tex->coords[0];

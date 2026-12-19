@@ -77,8 +77,9 @@ class Texture {
     // Gets plane data
     static auto getPlaneData() -> AddressToPlaneData&;
 
-    // Gets a texture
-    static auto getTexture(const size_t key) -> std::optional<Texture*>;
+    // Gets a texture. Returns a shared_ptr so the texture stays alive even if
+    // concurrently erased from the storage by cleanCache on the emulation thread.
+    static auto getTexture(const size_t key) -> std::optional<std::shared_ptr<Texture>>;
 
     // Deletes raw data of the texture
     static void deleteTextureData(Texture& t);
@@ -86,7 +87,9 @@ class Texture {
     // Checks if the texture linked to the key needs to be loaded / reloaded. Not stored ->
     // texture will be loaded. Stored but discarded -> texture will be reloaded. Stored and
     // not discarded -> texture will be reused.
-    static auto isTextureLoadingNeeded(const size_t key) -> bool;
+    // When width/height are provided (non-zero), a dimension mismatch also triggers a reload:
+    // this handles VDP1 VRAM addresses reused with different CMD_SIZE values.
+    static auto isTextureLoadingNeeded(const size_t key, const u16 width = 0, const u16 height = 0) -> bool;
 
     static auto isTextureKeyStored(const size_t key) -> bool;
 
@@ -119,7 +122,7 @@ class Texture {
     static auto calculateTextureSize(const Size& max_size, const size_t texture_key) -> Size;
 
   private:
-    static std::unordered_map<size_t, Texture> texture_storage_;       // The current texture storage.
+    static std::unordered_map<size_t, std::shared_ptr<Texture>> texture_storage_; // The current texture storage.
     static SharedMutex                         storage_mutex_;         // Used for multithreading access to the texture pool.
     static AddressToPlaneData                  address_to_plane_data_; // Information describing the address to plane
 

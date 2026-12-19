@@ -216,6 +216,7 @@ void readColorBankMode16Colors(const EmulatorModules& modules,                  
                                std::vector<u8>&       texture_data,             // raw texture data
                                const u32              start_address,            // texture start address
                                const u16              color_ram_address_offset, // color ram offset
+                               const u32              pixel_count,              // number of pixels to read
                                Vdp1Part&              part                      // Vdp1Part being processed
 );
 
@@ -224,6 +225,7 @@ template<typename T>
 void readLookUpTable16Colors(const EmulatorModules& modules,       // emulator modules
                              std::vector<u8>&       texture_data,  // raw texture data
                              const u32              start_address, // texture start address
+                             const u32              pixel_count,   // number of pixels to read
                              Vdp1Part&              part           // Vdp1Part being processed
 );
 
@@ -233,6 +235,7 @@ void readColorBankMode64Colors(const EmulatorModules& modules,                  
                                std::vector<u8>&       texture_data,             // raw texture data
                                const u32              start_address,            // texture start address
                                const u16              color_ram_address_offset, // color ram offset
+                               const u32              pixel_count,              // number of pixels to read
                                Vdp1Part&              part                      // Vdp1Part being processed
 );
 
@@ -242,6 +245,7 @@ void readColorBankMode128Colors(const EmulatorModules& modules,                 
                                 std::vector<u8>&       texture_data,             // raw texture data
                                 const u32              start_address,            // texture start address
                                 const u16              color_ram_address_offset, // color ram offset
+                                const u32              pixel_count,              // number of pixels to read
                                 Vdp1Part&              part                      // Vdp1Part being processed
 );
 
@@ -251,6 +255,7 @@ void readColorBankMode256Colors(const EmulatorModules& modules,                 
                                 std::vector<u8>&       texture_data,             // raw texture data
                                 const u32              start_address,            // texture start address
                                 const u16              color_ram_address_offset, // color ram offset
+                                const u32              pixel_count,              // number of pixels to read
                                 Vdp1Part&              part                      // Vdp1Part being processed
 );
 
@@ -259,6 +264,7 @@ template<typename T>
 void readRgb32KColors(const EmulatorModules& modules,       // emulator modules
                       std::vector<u8>&       texture_data,  // raw texture data
                       const u32              start_address, // texture start address
+                      const u32              pixel_count,   // number of pixels to read
                       Vdp1Part&              part           // Vdp1Part being processed
 );
 

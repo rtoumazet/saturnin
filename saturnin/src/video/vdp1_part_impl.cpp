@@ -184,17 +184,18 @@ void readColorBankMode16Colors(const EmulatorModules& modules,
                                std::vector<u8>&       texture_data,
                                const u32              start_address,
                                const u16              color_ram_address_offset,
+                               const u32              pixel_count,
                                Vdp1Part&              part) {
     constexpr auto one_read_offset = u8{4}; // in bytes
-    const auto     texture_size    = texture_data.capacity() / 4;
-    if ((texture_size % 4) != 0) {
-        // As we're reading 32 bits of data at a time (8 dots of 4 bits) we must ensure the data read is on 32 bits boundary.
+    // 4 bits per pixel: 2 pixels per byte, 8 pixels per 32-bit read.
+    const auto vram_bytes = pixel_count / 2;
+    if ((vram_bytes % 4) != 0) {
         Log::warning(Logger::vdp1, "Texture size isn't a multiple of 4 !");
         return;
     }
     checkColorCalculation(part);
     auto row = DataExtraction{};
-    for (u32 i = start_address; i < (start_address + texture_size / 2); i += one_read_offset) {
+    for (u32 i = start_address; i < (start_address + vram_bytes); i += one_read_offset) {
         row.as_4bits = modules.memory()->read<u32>(i);
         readDotColorBank16<T>(modules,
                               texture_data,
@@ -243,11 +244,13 @@ template void readColorBankMode16Colors<u16>(const EmulatorModules& modules,
                                              std::vector<u8>&       texture_data,
                                              const u32              start_address,
                                              const u16              color_ram_address_offset,
+                                             const u32              pixel_count,
                                              Vdp1Part&              part);
 template void readColorBankMode16Colors<u32>(const EmulatorModules& modules,
                                              std::vector<u8>&       texture_data,
                                              const u32              start_address,
                                              const u16              color_ram_address_offset,
+                                             const u32              pixel_count,
                                              Vdp1Part&              part);
 
 // readLookUpTable16Colors - template definition
@@ -255,17 +258,18 @@ template<typename T>
 void readLookUpTable16Colors(const EmulatorModules& modules,
                              std::vector<u8>&       texture_data,
                              const u32              start_address,
+                             const u32              pixel_count,
                              Vdp1Part&              part) {
     constexpr auto one_read_offset = u8{4};
-    const auto     texture_size    = texture_data.capacity() / 4;
-    if ((texture_size % 4) != 0) {
-        // As we're reading 32 bits of data at a time (8 dots of 4 bits) we must ensure the data read is on 32 bits boundary.
+    // 4 bits per pixel: 2 pixels per byte, 8 pixels per 32-bit read.
+    const auto vram_bytes = pixel_count / 2;
+    if ((vram_bytes % 4) != 0) {
         Log::warning(Logger::vdp1, "Texture size isn't a multiple of 4 !");
         return;
     }
     checkColorCalculation(part);
     auto row = DataExtraction{};
-    for (u32 i = start_address; i < (start_address + texture_size / one_read_offset * 2); i += one_read_offset) {
+    for (u32 i = start_address; i < (start_address + vram_bytes); i += one_read_offset) {
         row.as_4bits = modules.memory()->read<u32>(i);
         readDotLookUpTable16<T>(modules, texture_data, part, row.as_4bits >> DataExtraction::As4Bits::dot0_shift);
         readDotLookUpTable16<T>(modules, texture_data, part, row.as_4bits >> DataExtraction::As4Bits::dot1_shift);
@@ -281,29 +285,32 @@ void readLookUpTable16Colors(const EmulatorModules& modules,
 template void readLookUpTable16Colors<u16>(const EmulatorModules& modules,
                                            std::vector<u8>&       texture_data,
                                            const u32              start_address,
+                                           const u32              pixel_count,
                                            Vdp1Part&              part);
 template void readLookUpTable16Colors<u32>(const EmulatorModules& modules,
                                            std::vector<u8>&       texture_data,
                                            const u32              start_address,
+                                           const u32              pixel_count,
                                            Vdp1Part&              part);
 
-// readLookUpTable16Colors - template definition
+// readColorBankMode64Colors - template definition
 template<typename T>
 void readColorBankMode64Colors(const EmulatorModules& modules,
                                std::vector<u8>&       texture_data,
                                const u32              start_address,
                                const u16              color_ram_address_offset,
+                               const u32              pixel_count,
                                Vdp1Part&              part) {
     constexpr auto one_read_offset = u8{4}; // in bytes
-    const auto     texture_size    = texture_data.capacity() / 4;
-    if ((texture_size % 4) != 0) {
-        // As we're reading 32 bits of data at a time (4 dots of 6 bits) we must ensure the data read is on 32 bits boundary.
+    // 8 bits per pixel in VRAM (6 bits used): 1 byte per pixel, 4 pixels per 32-bit read.
+    const auto vram_bytes = pixel_count;
+    if ((vram_bytes % 4) != 0) {
         Log::warning(Logger::vdp1, "Texture size isn't a multiple of 4 !");
         return;
     }
     checkColorCalculation(part);
     auto row = DataExtraction{};
-    for (u32 i = start_address; i < (start_address + texture_size); i += one_read_offset) {
+    for (u32 i = start_address; i < (start_address + vram_bytes); i += one_read_offset) {
         row.as_6bits = modules.memory()->read<u32>(i);
         readDotColorBank64<T>(modules,
                               texture_data,
@@ -332,11 +339,13 @@ template void readColorBankMode64Colors<u16>(const EmulatorModules& modules,
                                              std::vector<u8>&       texture_data,
                                              const u32              start_address,
                                              const u16              color_ram_address_offset,
+                                             const u32              pixel_count,
                                              Vdp1Part&              part);
 template void readColorBankMode64Colors<u32>(const EmulatorModules& modules,
                                              std::vector<u8>&       texture_data,
                                              const u32              start_address,
                                              const u16              color_ram_address_offset,
+                                             const u32              pixel_count,
                                              Vdp1Part&              part);
 
 // readColorBankMode128Colors - template definition
@@ -345,17 +354,18 @@ void readColorBankMode128Colors(const EmulatorModules& modules,
                                 std::vector<u8>&       texture_data,
                                 const u32              start_address,
                                 const u16              color_ram_address_offset,
+                                const u32              pixel_count,
                                 Vdp1Part&              part) {
     constexpr auto one_read_offset = u8{4}; // in bytes
-    const auto     texture_size    = texture_data.capacity() / 4;
-    if ((texture_size % 4) != 0) {
-        // As we're reading 32 bits of data at a time (4 dots of 7 bits) we must ensure the data read is on 32 bits boundary.
+    // 8 bits per pixel in VRAM (7 bits used): 1 byte per pixel, 4 pixels per 32-bit read.
+    const auto vram_bytes = pixel_count;
+    if ((vram_bytes % 4) != 0) {
         Log::warning(Logger::vdp1, "Texture size isn't a multiple of 4 !");
         return;
     }
     checkColorCalculation(part);
     auto row = DataExtraction{};
-    for (u32 i = start_address; i < (start_address + texture_size); i += one_read_offset) {
+    for (u32 i = start_address; i < (start_address + vram_bytes); i += one_read_offset) {
         row.as_7bits = modules.memory()->read<u32>(i);
         readDotColorBank128<T>(modules,
                                texture_data,
@@ -384,11 +394,13 @@ template void readColorBankMode128Colors<u16>(const EmulatorModules& modules,
                                               std::vector<u8>&       texture_data,
                                               const u32              start_address,
                                               const u16              color_ram_address_offset,
+                                              const u32              pixel_count,
                                               Vdp1Part&              part);
 template void readColorBankMode128Colors<u32>(const EmulatorModules& modules,
                                               std::vector<u8>&       texture_data,
                                               const u32              start_address,
                                               const u16              color_ram_address_offset,
+                                              const u32              pixel_count,
                                               Vdp1Part&              part);
 
 // readColorBankMode256Colors - template definition
@@ -397,17 +409,18 @@ void readColorBankMode256Colors(const EmulatorModules& modules,
                                 std::vector<u8>&       texture_data,
                                 const u32              start_address,
                                 const u16              color_ram_address_offset,
+                                const u32              pixel_count,
                                 Vdp1Part&              part) {
     constexpr auto one_read_offset = u8{4}; // in bytes
-    const auto     texture_size    = texture_data.capacity() / 4;
-    if ((texture_size % 4) != 0) {
-        // As we're reading 32 bits of data at a time (4 dots of 8 bits) we must ensure the data read is on 32 bits boundary.
+    // 8 bits per pixel: 1 byte per pixel, 4 pixels per 32-bit read.
+    const auto vram_bytes = pixel_count;
+    if ((vram_bytes % 4) != 0) {
         Log::warning(Logger::vdp1, "Texture size isn't a multiple of 4 !");
         return;
     }
     checkColorCalculation(part);
     auto row = DataExtraction{};
-    for (u32 i = start_address; i < (start_address + texture_size); i += one_read_offset) {
+    for (u32 i = start_address; i < (start_address + vram_bytes); i += one_read_offset) {
         row.as_8bits = modules.memory()->read<u32>(i);
         readDotColorBank256<T>(modules,
                                texture_data,
@@ -436,36 +449,47 @@ template void readColorBankMode256Colors<u16>(const EmulatorModules& modules,
                                               std::vector<u8>&       texture_data,
                                               const u32              start_address,
                                               const u16              color_ram_address_offset,
+                                              const u32              pixel_count,
                                               Vdp1Part&              part);
 template void readColorBankMode256Colors<u32>(const EmulatorModules& modules,
                                               std::vector<u8>&       texture_data,
                                               const u32              start_address,
                                               const u16              color_ram_address_offset,
+                                              const u32              pixel_count,
                                               Vdp1Part&              part);
 
 // readRgb32KColors - template definition
 template<typename T>
-void readRgb32KColors(const EmulatorModules& modules, std::vector<u8>& texture_data, const u32 start_address, Vdp1Part& part) {
+void readRgb32KColors(const EmulatorModules& modules,
+                      std::vector<u8>&       texture_data,
+                      const u32              start_address,
+                      const u32              pixel_count,
+                      Vdp1Part&              part) {
     constexpr auto one_read_offset_in_bytes = u8{4};
-    const auto     texture_size             = texture_data.capacity() / 2;
-    if ((texture_size % 4) != 0) {
-        // As we're reading 32 bits of data at a time (2 dots of 16 bits) we must ensure the data read is on 32 bits boundary.
+    // 16 bits per pixel: 2 bytes per pixel, 2 pixels per 32-bit read.
+    const auto vram_bytes = pixel_count * 2;
+    if ((vram_bytes % 4) != 0) {
         Log::warning(Logger::vdp1, "Texture size isn't a multiple of 4 !");
         return;
     }
     checkColorCalculation(part);
 
-    const auto max_size = static_cast<u32>(start_address + texture_size);
-    auto       row      = DataExtraction{};
-    for (u32 i = start_address; i < max_size; i += one_read_offset_in_bytes) {
+    auto row = DataExtraction{};
+    for (u32 i = start_address; i < (start_address + vram_bytes); i += one_read_offset_in_bytes) {
         row.as_16bits = modules.memory()->read<u32>(i);
         readDotRgb<T>(texture_data, part, row.as_16bits >> DataExtraction::As16Bits::dot0_shift);
         readDotRgb<T>(texture_data, part, row.as_16bits >> DataExtraction::As16Bits::dot1_shift);
     }
 }
 // readRgb32KColors - explicit instanciations
-template void
-    readRgb32KColors<u16>(const EmulatorModules& modules, std::vector<u8>& texture_data, const u32 start_address, Vdp1Part& part);
-template void
-    readRgb32KColors<u32>(const EmulatorModules& modules, std::vector<u8>& texture_data, const u32 start_address, Vdp1Part& part);
+template void readRgb32KColors<u16>(const EmulatorModules& modules,
+                                    std::vector<u8>&       texture_data,
+                                    const u32              start_address,
+                                    const u32              pixel_count,
+                                    Vdp1Part&              part);
+template void readRgb32KColors<u32>(const EmulatorModules& modules,
+                                    std::vector<u8>&       texture_data,
+                                    const u32              start_address,
+                                    const u32              pixel_count,
+                                    Vdp1Part&              part);
 } // namespace saturnin::video

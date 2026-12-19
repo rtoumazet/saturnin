@@ -806,7 +806,7 @@ void OpenglComputeRender::liveParityCompare(const PartsList& parts, const u32 te
                                     i, rv.pos.x, rv.pos.y, rv.tex_coords.s, rv.tex_coords.t, rv.tex_coords.p,
                                     rv.color.r, rv.color.g, rv.color.b, rv.color.a);
                 }
-                if (ogl_tex) {
+                if (ogl_tex && ogl_tex->coords.size() >= 4) {
                     core::Log::info(core::Logger::opengl,
                                     "    atlas: index={} pos=({},{}) size=({},{}) coords=({:.6f},{:.6f},{:.6f})({:.6f},{:.6f},{:.6f})({:.6f},{:.6f},{:.6f})({:.6f},{:.6f},{:.6f})",
                                     ogl_tex->texture_array_index, ogl_tex->pos.x, ogl_tex->pos.y, ogl_tex->size.w, ogl_tex->size.h,

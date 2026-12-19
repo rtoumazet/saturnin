@@ -896,40 +896,41 @@ void loadTextureData(const EmulatorModules& modules, Vdp1Part& part) {
     const auto      texture_width            = (part.cmdsize_ >> CmdSize::chszx_shft) * 8;
     const auto      texture_height           = part.cmdsize_ >> CmdSize::chszy_shft;
     const auto      color_mode               = part.cmdpmod_ >> CmdPmod::cm_enum;
-    const auto      texture_size             = static_cast<u32>(texture_width * texture_height * 4);
+    const auto      pixel_count              = static_cast<u32>(texture_width) * texture_height;
+    const auto      texture_size             = pixel_count * 4;
     std::vector<u8> texture_data;
     texture_data.reserve(texture_size);
     const auto key = Texture::calculateKey(VdpType::vdp1, start_address, toUnderlying(color_mode));
 
-    if (Texture::isTextureLoadingNeeded(key)) {
+    if (Texture::isTextureLoadingNeeded(key, texture_width, texture_height)) {
         if (modules.vdp2()->getColorRamMode() == Vdp2Regs::Ramctl::ColorRamMode::mode_2_rgb_8_bits_1024_colors) {
             // 32 bits access to color RAM
             switch (color_mode) {
                 using enum CmdPmod::ColorMode;
                 case mode_0_16_colors_bank: {
-                    readColorBankMode16Colors<u32>(modules, texture_data, start_address, color_ram_address_offset, part);
+                    readColorBankMode16Colors<u32>(modules, texture_data, start_address, color_ram_address_offset, pixel_count, part);
                     break;
                 }
                 case mode_1_16_colors_lookup: {
                     // LUT doesn't depend on color RAM, it's always 16 bits.
-                    readLookUpTable16Colors<u16>(modules, texture_data, start_address, part);
+                    readLookUpTable16Colors<u16>(modules, texture_data, start_address, pixel_count, part);
                     break;
                 }
                 case mode_2_64_colors_bank: {
-                    readColorBankMode64Colors<u32>(modules, texture_data, start_address, color_ram_address_offset, part);
+                    readColorBankMode64Colors<u32>(modules, texture_data, start_address, color_ram_address_offset, pixel_count, part);
                     break;
                 }
                 case mode_3_128_colors_bank: {
-                    readColorBankMode128Colors<u32>(modules, texture_data, start_address, color_ram_address_offset, part);
+                    readColorBankMode128Colors<u32>(modules, texture_data, start_address, color_ram_address_offset, pixel_count, part);
                     break;
                 }
                 case mode_4_256_colors_bank: {
-                    readColorBankMode256Colors<u32>(modules, texture_data, start_address, color_ram_address_offset, part);
+                    readColorBankMode256Colors<u32>(modules, texture_data, start_address, color_ram_address_offset, pixel_count, part);
                     break;
                 }
                 case mode_5_32k_colors_rgb: {
                     // RGB is always 16 bits.
-                    readRgb32KColors<u16>(modules, texture_data, start_address, part);
+                    readRgb32KColors<u16>(modules, texture_data, start_address, pixel_count, part);
                     break;
                 }
             }
@@ -938,27 +939,27 @@ void loadTextureData(const EmulatorModules& modules, Vdp1Part& part) {
             switch (color_mode) {
                 using enum CmdPmod::ColorMode;
                 case mode_0_16_colors_bank: {
-                    readColorBankMode16Colors<u16>(modules, texture_data, start_address, color_ram_address_offset, part);
+                    readColorBankMode16Colors<u16>(modules, texture_data, start_address, color_ram_address_offset, pixel_count, part);
                     break;
                 }
                 case mode_1_16_colors_lookup: {
-                    readLookUpTable16Colors<u16>(modules, texture_data, start_address, part);
+                    readLookUpTable16Colors<u16>(modules, texture_data, start_address, pixel_count, part);
                     break;
                 }
                 case mode_2_64_colors_bank: {
-                    readColorBankMode64Colors<u16>(modules, texture_data, start_address, color_ram_address_offset, part);
+                    readColorBankMode64Colors<u16>(modules, texture_data, start_address, color_ram_address_offset, pixel_count, part);
                     break;
                 }
                 case mode_3_128_colors_bank: {
-                    readColorBankMode128Colors<u16>(modules, texture_data, start_address, color_ram_address_offset, part);
+                    readColorBankMode128Colors<u16>(modules, texture_data, start_address, color_ram_address_offset, pixel_count, part);
                     break;
                 }
                 case mode_4_256_colors_bank: {
-                    readColorBankMode256Colors<u16>(modules, texture_data, start_address, color_ram_address_offset, part);
+                    readColorBankMode256Colors<u16>(modules, texture_data, start_address, color_ram_address_offset, pixel_count, part);
                     break;
                 }
                 case mode_5_32k_colors_rgb: {
-                    readRgb32KColors<u16>(modules, texture_data, start_address, part);
+                    readRgb32KColors<u16>(modules, texture_data, start_address, pixel_count, part);
                     break;
                 }
             }
