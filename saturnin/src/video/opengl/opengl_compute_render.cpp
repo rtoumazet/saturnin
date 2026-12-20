@@ -21,6 +21,7 @@
 #include <glbinding/gl/gl.h>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <ranges>
@@ -39,6 +40,7 @@
 #include <saturnin/src/video/vdp1_part.h>
 #include <cstdlib>
 #include <fstream>
+#include <iomanip>
 #include <map>
 #include <string>
 #include <tuple>
@@ -302,6 +304,27 @@ void OpenglComputeRender::parityTest() {
     priority_lists[{1, VdpLayer::sprite}] = priority_parts;
     priority_lists[{2, VdpLayer::sprite}] = parts;
 
+    // Dev-only: dump every part's projected vertices (in draw order) before the render passes, which
+    // move the parts out of the lists. Used to attribute diff pixels to primitives offline.
+    {
+        const auto  projection = calculateDisplayViewportMatrix();
+        auto        out        = std::ofstream{"parity_parts.txt", std::ios::trunc};
+        out << std::setprecision(9);
+        auto        pi         = 0;
+        for (const auto& [key, parts_list] : priority_lists | std::views::reverse) {
+            for (const auto& p : parts_list) {
+                out << "part " << pi++ << " type=" << static_cast<int>(p.draw_type) << " prio=" << static_cast<int>(p.priority);
+                for (const auto& v : p.vertexes) {
+                    const auto [sx, sy] = projectToScreen(projection, static_cast<float>(v.pos.x), static_cast<float>(v.pos.y),
+                                                          static_cast<float>(fbo_texture_array_width),
+                                                          static_cast<float>(fbo_texture_array_height));
+                    out << " v(" << v.pos.x << ',' << v.pos.y << "->" << sx << ',' << sy << ')';
+                }
+                out << '\n';
+            }
+        }
+    }
+
     const auto fbo   = opengl_->texturing()->getFboId(FboType::general);
     const auto array = opengl_->texturing()->getFboTextureArrayId();
     const auto base  = opengl_->texturing()->getFboTextureLayer(currentRenderedBuffer());
@@ -335,7 +358,13 @@ void OpenglComputeRender::parityTest() {
     };
 
     const auto ref_start = std::chrono::high_resolution_clock::now();
-    OpenglRender::renderPartsLists(priority_lists, tex); // qualified: the 3.3 fixed-function implementation
+    // Qualify renderParts() itself: OpenglRender::renderPartsLists() calls the virtual renderParts()
+    // internally, which would dispatch back to this backend's compute override and compare
+    // compute-vs-compute. Iterating the lists here with a qualified call forces the 3.3
+    // fixed-function rasterizer for the reference pass.
+    for (const auto& [key, parts_list] : priority_lists | std::views::reverse) {
+        OpenglRender::renderParts(parts_list, tex);
+    }
     const auto ref_ms = std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - ref_start).count();
     const auto ref = readLayer(l_ref);
 
@@ -347,6 +376,8 @@ void OpenglComputeRender::parityTest() {
 
     auto differing = 0u, max_diff = 0u, worst_x = 0u, worst_y = 0u;
     auto sum_diff  = 0ull;
+    auto diffs     = std::vector<std::array<u32, 9>>{}; // x, y, d, ref rgb, cmp rgb
+    u8   worst_ref[3]{0, 0, 0}, worst_cmp[3]{0, 0, 0};
     auto pattern_px = 0u;
     auto blend_px = 0u;
     auto lines_px = 0u;
@@ -372,16 +403,47 @@ void OpenglComputeRender::parityTest() {
             const auto delta = static_cast<u32>(std::abs(static_cast<s32>(ref[i + c]) - static_cast<s32>(cmp[i + c])));
             d                = delta > d ? delta : d;
         }
-        if (d > 2u) { ++differing; }
+        if (d > 2u) {
+            ++differing;
+            const auto x = (i / 4u) % fbo_texture_array_width;
+            const auto y = (i / 4u) / fbo_texture_array_width;
+            diffs.push_back({x, y, d, ref[i], ref[i + 1], ref[i + 2], cmp[i], cmp[i + 1], cmp[i + 2]});
+        }
         if (d > max_diff) {
             max_diff = d;
             worst_x  = (i / 4u) % fbo_texture_array_width;
             worst_y  = (i / 4u) / fbo_texture_array_width;
+            worst_ref[0] = ref[i]; worst_ref[1] = ref[i + 1]; worst_ref[2] = ref[i + 2];
+            worst_cmp[0] = cmp[i]; worst_cmp[1] = cmp[i + 1]; worst_cmp[2] = cmp[i + 2];
         }
         sum_diff += d;
     }
+    // Dev-only: dump every differing pixel for offline analysis.
+    {
+        auto out = std::ofstream{"parity_diff.txt", std::ios::trunc};
+        for (const auto& df : diffs) {
+            out << df[0] << ' ' << df[1] << " d=" << df[2] << " ref=" << df[3] << ',' << df[4] << ',' << df[5]
+                << " cmp=" << df[6] << ',' << df[7] << ',' << df[8] << '\n';
+        }
+    }
+    auto bbox_min_x = u32{~0u}, bbox_min_y = u32{~0u}, bbox_max_x = 0u, bbox_max_y = 0u;
+    for (const auto& df : diffs) {
+        bbox_min_x = std::min(bbox_min_x, df[0]);
+        bbox_min_y = std::min(bbox_min_y, df[1]);
+        bbox_max_x = std::max(bbox_max_x, df[0]);
+        bbox_max_y = std::max(bbox_max_y, df[1]);
+    }
+    // Dev-only: log the transform so diff pixels can be mapped back to Saturn coordinates offline.
+    {
+        const auto host       = opengl_->hostScreenResolution();
+        const auto sat        = opengl_->saturnScreenResolution();
+        const auto [vx, vy, vw, vh] = calculateViewportPosAndSize();
+        core::Log::info(core::Logger::opengl, "Parity transform host={}x{} saturn={}x{} fbo={}x{} viewport=({},{},{},{})",
+                        host.width, host.height, sat.width, sat.height, fbo_texture_array_width, fbo_texture_array_height,
+                        vx, vy, vw, vh);
+    }
     core::Log::info(core::Logger::opengl,
-                    "Parity ref_layer={} cmp_layer={} total_px={} differing={} max_diff={} mean_diff={} pattern_px={} blend_px={} lines_px={} priority_px={} ref_ms={:.2f} cmp_ms={:.2f} worst=({},{}) gl_error={}",
+                    "Parity ref_layer={} cmp_layer={} total_px={} differing={} max_diff={} mean_diff={} pattern_px={} blend_px={} lines_px={} priority_px={} ref_ms={:.2f} cmp_ms={:.2f} worst=({},{}) d_ref=({},{},{}) d_cmp=({},{},{}) bbox=({},{})-({},{}) gl_error={}",
                     static_cast<s32>(l_ref),
                     static_cast<s32>(l_cmp),
                     ref.size() / 4u,
@@ -396,6 +458,9 @@ void OpenglComputeRender::parityTest() {
                     cmp_ms,
                     worst_x,
                     worst_y,
+                    worst_ref[0], worst_ref[1], worst_ref[2],
+                    worst_cmp[0], worst_cmp[1], worst_cmp[2],
+                    bbox_min_x, bbox_min_y, bbox_max_x, bbox_max_y,
                     static_cast<s32>(glGetError()));
 }
 

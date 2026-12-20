@@ -24,17 +24,49 @@ const uint PRIM_POLYLINE = 1u;
 const uint PRIM_LINE     = 2u;
 
 // GL rasterizes 1-pixel lines with the diamond-exit rule: |dx| + |dy| < 0.5 from the segment.
-float lineDiamondDistance(vec2 a, vec2 b, vec2 p) {
-    vec2  ab   = b - a;
-    float len2 = dot(ab, ab);
-    if (len2 < 1e-6) { return abs(p.x - a.x) + abs(p.y - a.y); }
-    float t = clamp(dot(p - a, ab) / len2, 0.0, 1.0);
-    vec2  q = a + t * ab;
-    return abs(q.x - p.x) + abs(q.y - p.y);
+// The minimum Manhattan distance from a point to a segment is piecewise linear in the segment
+// parameter, with breakpoints only where a component crosses zero.
+float segmentManhattanMin(vec2 a, vec2 b, vec2 p) {
+    vec2  d = b - a;
+    float m = abs(a.x - p.x) + abs(a.y - p.y);
+    m = min(m, abs(b.x - p.x) + abs(b.y - p.y));
+    if (d.x != 0.0f) {
+        float s = clamp((p.x - a.x) / d.x, 0.0f, 1.0f);
+        vec2  q = a + s * d;
+        m = min(m, abs(q.x - p.x) + abs(q.y - p.y));
+    }
+    if (d.y != 0.0f) {
+        float s = clamp((p.y - a.y) / d.y, 0.0f, 1.0f);
+        vec2  q = a + s * d;
+        m = min(m, abs(q.x - p.x) + abs(q.y - p.y));
+    }
+    return m;
 }
 
 float edge(vec2 a, vec2 b, vec2 p) {
     return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+}
+
+// Canonical-direction edge evaluation. The `precise` locals forbid reassociation and FMA
+// contraction, so two triangles sharing an edge evaluate it bit-identically (up to sign) at both
+// call sites; without this the compiler may round the two evaluations differently near zero, give
+// them the same sign, and punch 1-pixel gaps along shared diagonals (dashed diagonal artifacts).
+// `scale` bounds the float32 rounding noise of the result and sizes the boundary band in
+// edgeCovers().
+precise float edgeCanonical(vec2 a, vec2 b, vec2 p, out bool forward, out float scale) {
+    precise float t1;
+    precise float t2;
+    if (a.x < b.x || (a.x == b.x && a.y <= b.y)) {
+        forward = true;
+        t1 = (b.x - a.x) * (p.y - a.y);
+        t2 = (b.y - a.y) * (p.x - a.x);
+    } else {
+        forward = false;
+        t1 = (a.x - b.x) * (p.y - b.y);
+        t2 = (a.y - b.y) * (p.x - b.x);
+    }
+    scale = abs(t1) + abs(t2);
+    return t1 - t2;
 }
 
 // GL top-left fill rule (window coords, y up): for a CCW triangle (interior w > 0), a pixel center
@@ -44,25 +76,37 @@ bool edgeTopLeft(vec2 a, vec2 b) {
     return (dy < 0.0f) || (dy == 0.0f && dx < 0.0f);
 }
 
+// Coverage of one directed edge (a->b) of a triangle whose interior lies on the w > 0 side (CCW)
+// or the w < 0 side (CW). Values within float32 rounding noise of zero form a boundary band that
+// is decided by GL's top-left rule on the traversed direction - exactly antisymmetric between the
+// two triangles sharing the edge, so exactly one of them covers any boundary pixel (watertight,
+// like GL guarantees). The band is a tiny fraction of a pixel wide at any edge length.
+bool edgeCovers(vec2 a, vec2 b, vec2 p, bool ccw) {
+    bool  forward;
+    float scale;
+    float w = edgeCanonical(a, b, p, forward, scale);
+    if (!forward) { w = -w; }
+    const float eps = 8e-7f * scale + 1e-9f;
+    if (w > eps) { return ccw; }
+    if (w < -eps) { return !ccw; }
+    return ccw ? edgeTopLeft(a, b) : !edgeTopLeft(a, b);
+}
+
 // Triangle coverage of pixel center p, both windings accepted, GL fill rule on boundaries.
 bool triCovers(vec2 sa, vec2 sb, vec2 sc, vec2 p) {
     float w0 = edge(sb, sc, p), w1 = edge(sc, sa, p), w2 = edge(sa, sb, p);
     float area = w0 + w1 + w2;
     if (abs(area) < 1e-6) { return false; }
-    if (area > 0.0f) {
-        return (w0 > 0.0f || (w0 == 0.0f && edgeTopLeft(sb, sc)))
-            && (w1 > 0.0f || (w1 == 0.0f && edgeTopLeft(sc, sa)))
-            && (w2 > 0.0f || (w2 == 0.0f && edgeTopLeft(sa, sb)));
-    }
-    // CW triangle: mirror the rule so a shared edge is drawn by exactly one of the two triangles.
-    return (w0 < 0.0f || (w0 == 0.0f && !edgeTopLeft(sb, sc)))
-        && (w1 < 0.0f || (w1 == 0.0f && !edgeTopLeft(sc, sa)))
-        && (w2 < 0.0f || (w2 == 0.0f && !edgeTopLeft(sa, sb)));
+    const bool ccw = area > 0.0f;
+    return edgeCovers(sb, sc, p, ccw) && edgeCovers(sc, sa, p, ccw) && edgeCovers(sa, sb, p, ccw);
 }
 
 // GL diamond-exit rule for 1-pixel lines: pixel center c is drawn if the segment intersects the
 // interior of its diamond |dx|+|dy| < 0.5 around c, or touches the boundary while exiting the
-// diamond through the top or right edge.
+// diamond through the top or right edge. The interior test uses the exact minimum Manhattan
+// distance to the segment: evaluating it at the *Euclidean* closest point instead (as an earlier
+// version did) is not the Manhattan minimum for slopes other than 0, inf or +/-1 and dropped
+// pixels that GL draws, producing dashed diagonal lines.
 bool lineCovers(vec2 a, vec2 b, vec2 c, out float tOut) {
     vec2  d    = b - a;
     float len2 = dot(d, d);
@@ -70,14 +114,17 @@ bool lineCovers(vec2 a, vec2 b, vec2 c, out float tOut) {
     if (len2 < 1e-12f) { return false; } // zero-length segments draw nothing here
     if (c.x < min(a.x, b.x) - 0.5f || c.x > max(a.x, b.x) + 0.5f
         || c.y < min(a.y, b.y) - 0.5f || c.y > max(a.y, b.y) + 0.5f) { return false; }
-    float t = clamp(dot(c - a, d) / len2, 0.0f, 1.0f);
-    vec2  q = a + t * d;
-    float m = abs(q.x - c.x) + abs(q.y - c.y);
-    tOut = t;
-    if (m < 0.5f) { return true; }
-    if (m > 0.5f) { return false; }
-    // On the diamond boundary: draw only if the segment exits through the top or right edge.
-    return (d.y > 0.0f) || (d.y == 0.0f && d.x > 0.0f);
+    // Euclidean projection parameter, kept for attribute interpolation along the segment.
+    tOut = clamp(dot(c - a, d) / len2, 0.0f, 1.0f);
+    float m = segmentManhattanMin(a, b, c);
+    bool  draw = (m < 0.5f) || (m == 0.5f && ((d.y > 0.0f) || (d.y == 0.0f && d.x > 0.0f)));
+    if (!draw) { return false; }
+    // GL omits the fragment for the pixel containing the segment's final endpoint (connected
+    // segments would otherwise double-draw their joints); the initial endpoint's pixel is kept.
+    const vec2 ip = c - vec2(0.5f);
+    if (floor(b.x) == floor(ip.x) && floor(b.y) == floor(ip.y)
+        && !(floor(a.x) == floor(ip.x) && floor(a.y) == floor(ip.y))) { return false; }
+    return true;
 }
 
 // Same maths as main.frag.
