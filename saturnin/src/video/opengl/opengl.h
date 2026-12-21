@@ -181,7 +181,7 @@ class Opengl {
     // Interface to the OpenglTexturing object.
     auto texturing() -> OpenglTexturing* { return opengl_texturing_.get(); };
 
-    // Called when a 4.3 context could not be created: forces the fixed-function backend.
+    // Called when a 4.3 context could not be created: forces the OpenGL 3.3 backend.
     void forceModernRenderer() { force_modern_renderer_ = true; };
     [[nodiscard]] auto isModernRendererForced() const -> bool { return force_modern_renderer_; };
 
@@ -198,7 +198,7 @@ class Opengl {
 
     std::unique_ptr<RenderInterface> opengl_render_;    // Rendering backend (OpenGL 3.3 or compute).
     std::unique_ptr<OpenglTexturing> opengl_texturing_; // OpenGL texturing object.
-    bool                             force_modern_renderer_{false}; // Set when a 4.3 context is unavailable.
+    bool                             force_modern_renderer_{false}; // Set when a 4.3 context is unavailable and the 3.3 backend is required.
 
     ScreenResolutions screen_resolutions_; // Host and Saturn screen resolution
 

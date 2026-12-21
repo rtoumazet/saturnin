@@ -270,10 +270,6 @@ msgstr ""
 msgid "Unknown TV standard ..."
 msgstr ""
 
-#: ..\src\video\gui.cpp:227
-msgid "Legacy OpenGL"
-msgstr ""
-
 #: ..\src\video\gui.cpp:239
 msgid "Paths"
 msgstr ""
@@ -444,14 +440,6 @@ msgstr ""
 
 #: ..\src\video\gui.cpp:685
 msgid "Options"
-msgstr ""
-
-#: ..\src\video\opengl_legacy.cpp:140
-msgid "Saturnin {0} - Legacy rendering"
-msgstr ""
-
-#: ..\src\video\opengl_modern.cpp:259
-msgid "Saturnin {0} - Modern rendering"
 msgstr ""
 
 #: config.cpp:124 memory.cpp:132

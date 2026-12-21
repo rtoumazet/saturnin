@@ -25,9 +25,6 @@
 
 namespace saturnin::video {
 
-// Queries if the current video card is capable of rendering modern opengl (ie version 3.3+).
-auto isModernOpenglCapable() -> bool;
-
 // Called when the rendering window closes.
 void windowCloseCallback(GLFWwindow* window);
 

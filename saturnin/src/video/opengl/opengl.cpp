@@ -32,8 +32,6 @@
 #include <glbinding/glbinding.h>
 #include <glbinding/Version.h>
 #include <glbinding-aux/ContextInfo.h>
-#include <glbinding/gl21/gl.h>
-#include <glbinding/gl21ext/gl.h>
 #include <glbinding/gl33core/gl.h>
 #include <glbinding/gl33ext/gl.h>
 #include <glm/glm.hpp>
@@ -58,8 +56,8 @@
 #include <saturnin/src/video/vdp_common.h>
 #include <saturnin/src/resource_holder.hpp>
 
-using namespace gl21;
-using namespace gl21ext;
+using namespace gl33core;
+using namespace gl33ext;
 
 using namespace std::string_literals; // enables s-suffix for std::string literals
 
@@ -81,12 +79,10 @@ auto createRenderBackend(core::Config* config, Opengl* opengl) -> std::unique_pt
         return std::make_unique<OpenglComputeRender>(opengl);
     }
     if (opengl->isModernRendererForced()) {
-        core::Log::warning(core::Logger::opengl, "OpenGL 4.3 unavailable: using fixed-function renderer instead.");
-    }
-    if (opengl->isModernRendererForced()) {
-        core::Log::info(core::Logger::opengl, "Rendering backend : fixed function (OpenGL 4.3 fallback).");
+        core::Log::warning(core::Logger::opengl, "OpenGL 4.3 unavailable: using OpenGL 3.3 renderer instead.");
+        core::Log::info(core::Logger::opengl, "Rendering backend : OpenGL 3.3 (fallback).");
     } else {
-        core::Log::info(core::Logger::opengl, "Rendering backend : {} (fixed function).", renderer);
+        core::Log::info(core::Logger::opengl, "Rendering backend : {}.", renderer);
     }
     return std::make_unique<OpenglRender>(opengl);
 }
@@ -157,15 +153,9 @@ auto Opengl::isSaturnResolutionSet() const -> bool {
 }
 
 auto runOpengl(core::EmulatorContext& state) -> s32 {
-    auto              is_legacy_opengl  = false;
-    auto              is_compute_shader = false;
-    const std::string renderer          = state.config()->readValue(core::AccessKeys::cfg_rendering_renderer);
-    switch (state.config()->getRenderer(renderer)) {
-        using enum video::RendererType;
-        case renderer_opengl_legacy: is_legacy_opengl = true; break;
-        case renderer_opengl_compute_shader: is_compute_shader = true; break;
-        default: break;
-    }
+    const std::string renderer = state.config()->readValue(core::AccessKeys::cfg_rendering_renderer);
+    auto is_compute_shader
+        = state.config()->getRenderer(renderer) == RendererType::renderer_opengl_compute_shader;
 
     // Setup window
     glfwSetErrorCallback(errorCallback);
@@ -175,40 +165,35 @@ auto runOpengl(core::EmulatorContext& state) -> s32 {
 #if __APPLE__
     // GL 3.2 + GLSL 150
     const char* glsl_version = "#version 150";
-    if (!is_legacy_opengl) {
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, is_compute_shader ? 4 : 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, is_compute_shader ? 3 : 2);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); // 3.2+ only
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);           // Required on Mac
-        if (is_compute_shader) { glsl_version = "#version 430"; }
-    }
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, is_compute_shader ? 4 : 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, is_compute_shader ? 3 : 2);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); // 3.2+ only
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);           // Required on Mac
+    if (is_compute_shader) { glsl_version = "#version 430"; }
 #else
-    // GL 3.0 + GLSL 130
+    // GL 3.3 + GLSL 130
     const char* glsl_version = "#version 130";
-    if (!is_legacy_opengl) {
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, is_compute_shader ? 4 : 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE,
-                       GLFW_OPENGL_CORE_PROFILE); // 3.2+ only
-        // Change call to glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); for 3.0+ only
-        glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
-        if (is_compute_shader) { glsl_version = "#version 430"; }
-    }
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, is_compute_shader ? 4 : 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    glfwWindowHint(GLFW_OPENGL_PROFILE,
+                   GLFW_OPENGL_CORE_PROFILE); // 3.2+ only
+    // Change call to glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); for 3.0+ only
+    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
+    if (is_compute_shader) { glsl_version = "#version 430"; }
 #endif
     // Dev hook: force an impossible context version so the fallback path can be tested on any GPU.
     if (is_compute_shader && std::getenv("SATURNIN_FORCE_NO_GL43") != nullptr) {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 9);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 9);
     }
-    const std::string rendering_mode = is_legacy_opengl ? core::tr("Legacy") : core::tr("Modern");
     const std::string window_title
-        = util::format(core::tr("Saturnin {0} - {1} rendering"), core::saturnin_version, rendering_mode);
+        = util::format(core::tr("Saturnin {0} - {1} rendering"), core::saturnin_version, core::tr("Modern"));
 
     auto window = createMainWindow(minimum_window_width, minimum_window_height, window_title);
     if (window == nullptr && is_compute_shader) {
         // Some GPUs/drivers have no 4.3 context. Retry with 3.3 and switch the backend accordingly.
         core::Log::warning(core::Logger::opengl,
-                           "Could not create an OpenGL 4.3 context; falling back to the fixed-function renderer.");
+                           "Could not create an OpenGL 4.3 context; falling back to the OpenGL 3.3 renderer.");
         state.opengl()->forceModernRenderer();
         is_compute_shader = false;
         glsl_version       = "#version 130";
@@ -232,6 +217,7 @@ auto runOpengl(core::EmulatorContext& state) -> s32 {
     glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
 
     glfwMakeContextCurrent(window);
+    glbinding::initialize(glfwGetProcAddress);
     glfwSwapInterval(1); // Enable vsync
     const auto ico_16 = rh::embed("saturnin-ico-16.png");
     const auto ico_32 = rh::embed("saturnin-ico-32.png");
@@ -252,10 +238,6 @@ auto runOpengl(core::EmulatorContext& state) -> s32 {
         glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
     }
 
-    glbinding::initialize(glfwGetProcAddress);
-
-    // glCopyImageSubData()
-
     // Setup Dear ImGui binding
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -268,7 +250,7 @@ auto runOpengl(core::EmulatorContext& state) -> s32 {
     ImGui::StyleColorsDark();
 
     ImGui_ImplGlfw_InitForOpenGL(window, true);
-    is_legacy_opengl ? ImGui_ImplOpenGL3_Init() : ImGui_ImplOpenGL3_Init(glsl_version);
+    ImGui_ImplOpenGL3_Init(glsl_version);
 
     // Load Fonts
     // (there is a default font, this is only if you want to change it. see extra_fonts/README.txt for more details)

@@ -271,10 +271,6 @@ msgstr "TV standard"
 msgid "Unknown TV standard ..."
 msgstr "Unknown TV standard ..."
 
-#: ..\src\video\gui.cpp:227
-msgid "Legacy OpenGL"
-msgstr "Legacy OpenGL"
-
 #: ..\src\video\gui.cpp:239
 msgid "Paths"
 msgstr "Paths"
@@ -446,14 +442,6 @@ msgstr "Load binary file"
 #: ..\src\video\gui.cpp:685
 msgid "Options"
 msgstr "Options"
-
-#: ..\src\video\opengl_legacy.cpp:140
-msgid "Saturnin {0} - Legacy rendering"
-msgstr "Saturnin {0} - Legacy rendering"
-
-#: ..\src\video\opengl_modern.cpp:259
-msgid "Saturnin {0} - Modern rendering"
-msgstr "Saturnin {0} - Modern rendering"
 
 #: config.cpp:124 memory.cpp:132
 msgid "Exiting ..."

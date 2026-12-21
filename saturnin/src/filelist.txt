@@ -20,5 +20,3 @@ smpc.cpp
 utilities.cpp
 video\gui.cpp
 video\imgui_wrapper.cpp
-video\opengl_legacy.cpp
-video\opengl_modern.cpp

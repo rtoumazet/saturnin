@@ -86,7 +86,7 @@ Config::Config(std::string_view configuration_filename) : filename_(configuratio
         {cfg_global_set_time,                     true                            },
         {cfg_global_stv_bios_bypass,              true                            },
         {cfg_rendering_tv_standard,               std::string("pal")              },
-        {cfg_rendering_renderer,                  std::string("opengl")           },
+        {cfg_rendering_renderer,                  std::string("opengl_modern")    },
         {cfg_paths_roms_stv,                      std::string("")                 },
         {cfg_paths_bios_stv,                      std::string("")                 },
         {cfg_paths_bios_saturn,                   std::string("")                 },
@@ -168,7 +168,6 @@ Config::Config(std::string_view configuration_filename) : filename_(configuratio
     };
 
     renderer_ = {
-        {"opengl_legacy",         video::RendererType::renderer_opengl_legacy        },
         {"opengl_modern",         video::RendererType::renderer_opengl_modern        },
         {"opengl_compute_shader", video::RendererType::renderer_opengl_compute_shader},
         {"vulkan",                video::RendererType::renderer_vulkan               }
@@ -188,10 +187,10 @@ auto Config::readFile() -> bool {
     }
 }
 
-auto Config::initialize(const bool isModernOpenGlCapable) -> bool {
+auto Config::initialize() -> bool {
     if (!readFile()) {
         std::cout << tr("Creating configuration file.") << std::endl;
-        this->generateConfigurationTree(isModernOpenGlCapable);
+        this->generateConfigurationTree();
         this->writeFile();
     }
 
@@ -199,7 +198,7 @@ auto Config::initialize(const bool isModernOpenGlCapable) -> bool {
     return true;
 }
 
-void Config::generateConfigurationTree(const bool isModernOpenglCapable) {
+void Config::generateConfigurationTree() {
     using enum AccessKeys;
     // clang-format off
     add(full_keys_[cfg_global_language],                     std::any_cast<const std::string&>(default_keys_[cfg_global_language]));
@@ -389,8 +388,8 @@ auto Config::getCurrentSh2Core() -> sh2::Sh2Core {
 }
 
 auto Config::getRenderer(const std::string& key) -> video::RendererType {
-    // const std::string key = readValue(core::AccessKeys::cfg_rendering_renderer);
-    return renderer_[key];
+    if (const auto it = renderer_.find(key); it != renderer_.end()) { return it->second; }
+    return video::RendererType::renderer_opengl_modern;
 }
 
 void Config::updateLogLevel() {

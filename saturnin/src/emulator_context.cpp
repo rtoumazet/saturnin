@@ -128,7 +128,7 @@ auto EmulatorContext::initialize(int argc, char* argv[]) -> bool {
         Log::error(Logger::main, "{}", e.what());
     }
 
-    if (!this->config()->initialize(video::isModernOpenglCapable())) { return false; }
+    if (!this->config()->initialize()) { return false; }
 
     std::string country = config()->readValue(core::AccessKeys::cfg_global_language);
     if (!Locale::getInstance().initialize(country)) { return false; }
@@ -209,7 +209,6 @@ void EmulatorContext::startInterface() {
     renderingStatus(core::RenderingStatus::running);
     const std::string renderer = config()->readValue(core::AccessKeys::cfg_rendering_renderer);
     switch (config()->getRenderer(renderer)) {
-        case RendererType::renderer_opengl_legacy:
         case RendererType::renderer_opengl_modern:
         case RendererType::renderer_opengl_compute_shader: {
             video::runOpengl(*this);

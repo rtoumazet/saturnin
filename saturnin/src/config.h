@@ -49,7 +49,6 @@ enum class AccessKeys : u8 {
     cfg_global_set_time,
     cfg_global_stv_bios_bypass,
     cfg_rendering_tv_standard,
-    // cfg_rendering_legacy_opengl,
     cfg_rendering_renderer,
     cfg_paths_roms_stv,
     cfg_paths_bios_stv,
@@ -119,7 +118,7 @@ class Config {
     auto readFile() -> bool;
 
     // Initializes the configuration by reading 'saturnin.cfg'. The file is created if missing
-    auto initialize(bool isModernOpenGlCapable) -> bool;
+    auto initialize() -> bool;
 
     // Returns the group under the specified root setting, creates it if missing.
     static auto getGroup(libconfig::Setting& root, const std::string& group_name) -> libconfig::Setting&;
@@ -367,7 +366,7 @@ class Config {
 
   private:
     // Generates the configuration tree with default values in the configuration file.
-    void generateConfigurationTree(bool isModernOpenglCapable);
+    void generateConfigurationTree();
 
     // Adds a group to a setting.
     static auto addGroup(libcfg::Setting& root, const std::string& group_name) -> std::string;

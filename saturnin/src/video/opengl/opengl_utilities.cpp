@@ -22,46 +22,15 @@
 #include <lodepng.h>
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
-#include <glbinding/glbinding.h>
-#include <glbinding/Version.h>
-#include <glbinding-aux/ContextInfo.h>
-#include <glbinding/gl21/gl.h>
-#include <glbinding/gl21ext/gl.h>
 #include <glbinding/gl33core/gl.h>
 #include <glbinding/gl33ext/gl.h>
 
 namespace saturnin::video {
 
-using namespace gl21;
-using namespace gl21ext;
+using namespace gl33core;
+using namespace gl33ext;
 
 using core::tr;
-
-auto isModernOpenglCapable() -> bool {
-    if (glfwInit() == GLFW_FALSE) { return false; }
-
-    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-    constexpr auto h_window_size = u16{1280};
-    constexpr auto v_window_size = u16{720};
-
-    auto window = glfwCreateWindow(h_window_size, v_window_size, "", nullptr, nullptr);
-    if (window == nullptr) {
-        glfwTerminate();
-        return false;
-    }
-
-    glfwMakeContextCurrent(window);
-
-    glbinding::initialize(glfwGetProcAddress, false);
-    const auto version = glbinding::aux::ContextInfo::version();
-
-    glfwDestroyWindow(window);
-    glfwTerminate();
-
-    Log::info(Logger::opengl, "Max version supported : {}", version.toString());
-
-    return (version >= glbinding::Version(3, 3));
-}
 
 void updateMainWindowSizeAndRatio(GLFWwindow* window, const u32 width, const u32 height) {
     glfwSetWindowSizeLimits(window, width, height, GLFW_DONT_CARE, GLFW_DONT_CARE);

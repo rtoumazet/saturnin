@@ -180,7 +180,7 @@ auto alignUp(const int value) -> int {
 } // namespace
 
 void OpenglComputeRender::initialize() {
-    // Keep the fixed-function program loaded: it stays the reference implementation for parity tests.
+    // Keep the OpenGL 3.3 program loaded: it stays the reference implementation for parity tests.
     OpenglRender::initialize();
 
     const auto shaders = initializeShaders();
@@ -268,7 +268,7 @@ void OpenglComputeRender::selfTest() {
                     static_cast<s32>(glGetError()));
 }
 
-// Dev-only: renders the same parts list through the 3.3 fixed-function path and the compute path,
+// Dev-only: renders the same parts list through the 3.3 raster path and the compute path,
 // then compares both layers pixel by pixel.
 void OpenglComputeRender::parityTest() {
     opengl_->saturnScreenResolution(ScreenResolution{320, 224});
@@ -360,8 +360,8 @@ void OpenglComputeRender::parityTest() {
     const auto ref_start = std::chrono::high_resolution_clock::now();
     // Qualify renderParts() itself: OpenglRender::renderPartsLists() calls the virtual renderParts()
     // internally, which would dispatch back to this backend's compute override and compare
-    // compute-vs-compute. Iterating the lists here with a qualified call forces the 3.3
-    // fixed-function rasterizer for the reference pass.
+    // compute-vs-compute. Iterating the lists here with a qualified call forces the
+    // OpenGL 3.3 rasterizer for the reference pass.
     for (const auto& [key, parts_list] : priority_lists | std::views::reverse) {
         OpenglRender::renderParts(parts_list, tex);
     }
@@ -494,7 +494,7 @@ void OpenglComputeRender::renderParts(const PartsList& parts_list, const u32 tex
     const auto fb_width   = static_cast<float>(fbo_texture_array_width);
     const auto fb_height  = static_cast<float>(fbo_texture_array_height);
 
-    // Only the area the fixed-function path would touch needs rasterizing: its scissor rect.
+    // Only the area the raster path would touch needs rasterizing: its scissor rect.
     // Clipping is done here, per frame and after projection, rather than when the VDP2 parts are
     // generated: part positions are screen space for the current frame only, so a cell that
     // scrolls into view must still be available.
@@ -511,7 +511,7 @@ void OpenglComputeRender::renderParts(const PartsList& parts_list, const u32 tex
         }
     }
 
-    // Use the same vertex preparation as the fixed-function path: it remaps texture coordinates to
+    // Use the same vertex preparation as the raster path: it remaps texture coordinates to
     // the registered atlas subtexture and applies the part-level colour offset.
     const auto vertexes = opengl_->texturing()->readVertexes(parts_list);
     auto       index    = size_t{0};
@@ -541,7 +541,7 @@ void OpenglComputeRender::renderParts(const PartsList& parts_list, const u32 tex
             part_max_y = std::max(part_max_y, screen[i].second);
         }
 
-        // Discard what the fixed-function path would scissor out; it cannot contribute a pixel.
+        // Discard what the raster path would scissor out; it cannot contribute a pixel.
         const auto bounds_min_x = std::max(part_min_x - 1.0f, clip_min_x);
         const auto bounds_min_y = std::max(part_min_y - 1.0f, clip_min_y);
         const auto bounds_max_x = std::min(part_max_x + 1.0f, clip_max_x);
@@ -757,7 +757,7 @@ void OpenglComputeRender::liveParityCompare(const PartsList& parts, const u32 te
         core::Log::info(core::Logger::opengl, "Live parity filter layer={} kept {}/{}", parity_layer, filtered.size(), parts.size());
     }
 
-    // The fixed-function path needs its own target layer, cleared and with the same GL state.
+    // The raster path needs its own target layer, cleared and with the same GL state.
     const auto scratch = opengl_->texturing()->getFboTextureLayer(FboTextureType::priority);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
     glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, array, 0, scratch);

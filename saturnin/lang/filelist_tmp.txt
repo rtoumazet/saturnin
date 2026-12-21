@@ -18,8 +18,6 @@ utilities.cpp
   ..\src\video\:
 gui.cpp
 imgui_wrapper.cpp
-opengl_legacy.cpp
-opengl_modern.cpp
   ..\src\cdrom\:
 aspi.cpp
 cdrom.cpp

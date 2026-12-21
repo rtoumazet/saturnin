@@ -344,6 +344,9 @@ void showMainMenu(GuiConfiguration& conf, core::EmulatorContext& state) {
                 std::string r              = state.config()->readValue(core::AccessKeys::cfg_rendering_renderer);
                 const auto  it_renderer    = std::ranges::find_if(renderers, [&r](std::string_view str) { return r == str; });
                 static auto index_renderer = static_cast<s32>(it_renderer - renderers.begin());
+                if (it_renderer == renderers.end()) {
+                    index_renderer = static_cast<s32>(std::ranges::find(renderers, "opengl_modern") - renderers.begin());
+                }
                 if (ImGui::Combo("##renderers", &index_renderer, renderers)) {
                     state.config()->writeValue(core::AccessKeys::cfg_rendering_renderer, renderers[index_renderer]);
                 }

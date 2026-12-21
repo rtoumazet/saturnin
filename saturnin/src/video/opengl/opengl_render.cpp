@@ -26,8 +26,6 @@
 #include <glbinding/glbinding.h>
 #include <glbinding/Version.h>
 #include <glbinding-aux/ContextInfo.h>
-#include <glbinding/gl21/gl.h>
-#include <glbinding/gl21ext/gl.h>
 #include <glbinding/gl33core/gl.h>
 #include <glbinding/gl33ext/gl.h>
 #include <glm/glm.hpp>
@@ -41,8 +39,8 @@
 
 namespace saturnin::video {
 
-using namespace gl21;
-using namespace gl21ext;
+using namespace gl33core;
+using namespace gl33ext;
 
 using core::tr;
 
@@ -175,7 +173,7 @@ void OpenglRender::render() {
 }
 
 void OpenglRender::renderPartsLists(MapOfPartsList& lists, const u32 texture_id) {
-    // Fixed-function path keeps one draw pass per priority list.
+    // OpenGL 3.3 path keeps one draw pass per priority list.
     for (const auto& [key, parts_list] : lists | std::views::reverse) { renderParts(parts_list, texture_id); }
 }
 

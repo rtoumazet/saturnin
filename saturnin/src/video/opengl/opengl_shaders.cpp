@@ -23,15 +23,13 @@
 #include <glbinding/glbinding.h>
 #include <glbinding/Version.h>
 #include <glbinding-aux/ContextInfo.h>
-#include <glbinding/gl21/gl.h>
-#include <glbinding/gl21ext/gl.h>
 #include <glbinding/gl33core/gl.h>
 #include <glbinding/gl33ext/gl.h>
 
 namespace saturnin::video {
 
-using namespace gl21;
-using namespace gl21ext;
+using namespace gl33core;
+using namespace gl33ext;
 
 using core::tr;
 

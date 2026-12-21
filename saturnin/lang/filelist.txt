@@ -20,5 +20,3 @@
 ..\src\utilities.cpp
 ..\src\video\gui.cpp
 ..\src\video\imgui_wrapper.cpp
-..\src\video\opengl_legacy.cpp
-..\src\video\opengl_modern.cpp

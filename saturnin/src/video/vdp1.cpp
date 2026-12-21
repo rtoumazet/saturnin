@@ -18,13 +18,8 @@
 //
 
 #include <saturnin/src/pch.h>
-#define GLFW_INCLUDE_NONE
 #include <Windows.h> // removes C4005 warning
 #include <istream>
-#include <glbinding/gl21/gl.h>
-#include <glbinding/gl21ext/gl.h>
-#include <glbinding/glbinding.h>
-#include <GLFW/glfw3.h>
 #include <saturnin/src/emulator_context.h>
 #include <saturnin/src/emulator_modules.h>
 #include <saturnin/src/interrupt_sources.h>
@@ -34,9 +29,6 @@
 #include <saturnin/src/video/vdp1.h>
 #include <saturnin/src/video/vdp1_part.h>
 #include <saturnin/src/video/vdp2/vdp2.h>
-
-using namespace gl21;
-using namespace gl21ext;
 
 namespace saturnin::video {
 namespace interrupt_source = core::interrupt_source;
@@ -64,11 +56,6 @@ void Vdp1::initialize() {
 }
 
 auto Vdp1::intializeFramebuffer() -> bool {
-    // glGenTextures(2, &framebuffer_[0]);
-    // glBindTexture(GL_TEXTURE_2D, texture);
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
     return true;
 }
 
