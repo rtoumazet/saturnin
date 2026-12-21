@@ -88,11 +88,10 @@ target_link_libraries(saturnin PRIVATE
 	Shlwapi.lib
 )
 
-target_link_options(saturnin PRIVATE
-	/ENTRY:mainCRTStartup
-	"$<$<CONFIG:Release,RelWithDebInfo>:/LTCG>"
-	"$<$<CONFIG:Release,RelWithDebInfo>:/INCREMENTAL:NO>"
-)
+# No /LTCG: no module is compiled with /GL (the vcpkg overlay removes it from
+# glbinding, see README), so the linker only warns "no code generation required".
+# Dropping it also lets incremental linking work again for faster iteration.
+target_link_options(saturnin PRIVATE /ENTRY:mainCRTStartup)
 
 set_target_properties(saturnin PROPERTIES
 	MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
