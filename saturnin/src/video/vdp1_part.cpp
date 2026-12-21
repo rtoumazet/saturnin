@@ -601,81 +601,57 @@ void scaledSpriteDraw(const EmulatorModules& modules, Vdp1Part& part) {
     const auto width  = twosComplement(part.cmdxb_.data());
     const auto height = twosComplement(part.cmdyb_.data());
     vertexes_pos.reserve(4);
+    auto x0 = part.calculatedXA();
+    auto y0 = part.calculatedYA();
+    auto quad_w = width;
+    auto quad_h = height;
+    auto cover_extra = 1; // Extra pixel column/row covered right and bottom (see below).
+    auto emit_quad = true;
+
     switch (part.cmdctrl_ >> CmdCtrl::zp_enum) {
         using enum CmdCtrl::ZoomPoint;
         case two_coordinates: {
-            const auto size_x = static_cast<s16>((part.cmdsize_ >> CmdSize::chszx_shft) * 8);
-            const auto size_y = static_cast<s16>(part.cmdsize_ >> CmdSize::chszy_shft);
-            Log::debug(Logger::vdp1, "Character size {} * {}", size_x, size_y);
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA() + size_x, part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA() + size_x, part.calculatedYA() + size_y);
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA() + size_y);
+            // No zoom point: the quad size comes from the character size.
+            quad_w = static_cast<s16>((part.cmdsize_ >> CmdSize::chszx_shft) * 8);
+            quad_h = static_cast<s16>(part.cmdsize_ >> CmdSize::chszy_shft);
+            cover_extra = 0;
+            Log::debug(Logger::vdp1, "Character size {} * {}", quad_w, quad_h);
             break;
         }
-        case upper_left: {
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA() + height);
-            vertexes_pos.emplace_back(part.calculatedXA() + width, part.calculatedYA() + height);
-            vertexes_pos.emplace_back(part.calculatedXA() + width, part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA());
-            break;
-        }
-        case upper_center: {
-            vertexes_pos.emplace_back(part.calculatedXA() - width / 2, part.calculatedYA() + height);
-            vertexes_pos.emplace_back(part.calculatedXA() + width / 2, part.calculatedYA() + height);
-            vertexes_pos.emplace_back(part.calculatedXA() + width / 2, part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA() - width / 2, part.calculatedYA());
-            break;
-        }
-        case upper_right: {
-            vertexes_pos.emplace_back(part.calculatedXA() - width, part.calculatedYA() + height);
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA() + height);
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA() - width, part.calculatedYA());
-            break;
-        }
-        case center_left: {
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA() - height / 2);
-            vertexes_pos.emplace_back(part.calculatedXA() + width, part.calculatedYA() - height / 2);
-            vertexes_pos.emplace_back(part.calculatedXA() + width, part.calculatedYA() + height / 2);
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA() + height / 2);
-            break;
-        }
-        case center_center: {
-            vertexes_pos.emplace_back(part.calculatedXA() - width / 2, part.calculatedYA() - height / 2);
-            vertexes_pos.emplace_back(part.calculatedXA() + width / 2, part.calculatedYA() - height / 2);
-            vertexes_pos.emplace_back(part.calculatedXA() + width / 2, part.calculatedYA() + height / 2);
-            vertexes_pos.emplace_back(part.calculatedXA() - width / 2, part.calculatedYA() + height / 2);
-            break;
-        }
-        case center_right: {
-            vertexes_pos.emplace_back(part.calculatedXA() - width / 2, part.calculatedYA() - height / 2);
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA() - height / 2);
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA() + height / 2);
-            vertexes_pos.emplace_back(part.calculatedXA() - width / 2, part.calculatedYA() + height / 2);
-            break;
-        }
-        case lower_left: {
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA() + width, part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA() + width, part.calculatedYA() - height);
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA() - height);
-            break;
-        }
-        case lower_center: {
-            vertexes_pos.emplace_back(part.calculatedXA() - width / 2, part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA() + width / 2, part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA() + width / 2, part.calculatedYA() - height);
-            vertexes_pos.emplace_back(part.calculatedXA() - width / 2, part.calculatedYA() - height);
-            break;
-        }
-        case lower_right: {
-            vertexes_pos.emplace_back(part.calculatedXA() - width, part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA());
-            vertexes_pos.emplace_back(part.calculatedXA(), part.calculatedYA() - height);
-            vertexes_pos.emplace_back(part.calculatedXA() - width, part.calculatedYA() - height);
-            break;
-        }
+        case upper_left: break;
+        case upper_center: x0 -= width / 2; break;
+        case upper_right: x0 -= width; break;
+        case center_left: y0 -= height / 2; break;
+        case center_center: x0 -= width / 2; y0 -= height / 2; break;
+        case center_right: x0 -= width; y0 -= height / 2; break;
+        case lower_left: y0 -= height; break;
+        case lower_center: x0 -= width / 2; y0 -= height; break;
+        case lower_right: x0 -= width; y0 -= height; break;
+        default: emit_quad = false; break;
+    }
+
+    if (emit_quad) {
+        // Vertex A marks the zoom point on screen; the quad keeps the full display size
+        // (width x height) from the adjusted origin, emitted top-left first so texture
+        // coordinates map upright. This preserves the full size on odd dimensions
+        // (emitting +-width/2 on both sides dropped one pixel on odd sizes and could
+        // emit bottom-row vertices first, flipping the texture vertically).
+        //
+        // MAME's vdp1_fill_quad rasterizes inclusively on both axes (inner pixel loop
+        // `while (xx1 <= xx2)` plus a final fill_line on the bottom vertex row), so a
+        // scaled sprite of display size w * h covers (w+1) * (h+1) pixels: columns
+        // x0..x0+w, rows y0..y0+h. Saturnin's vertex span equals its pixel coverage,
+        // so extend the quad one pixel to the right and bottom to match (without it,
+        // a 1px background line shows on the right and bottom edges of every scaled
+        // sprite). This also gives a 1:1 texel mapping when the character size is
+        // (w+1) * (h+1), like MAME's u = floor(i * (xsize-1) / w) sampling.
+        // (two_coordinates keeps its CmdSize-based extent, unchanged.)
+        const auto cover_w = static_cast<s16>(quad_w + cover_extra);
+        const auto cover_h = static_cast<s16>(quad_h + cover_extra);
+        vertexes_pos.emplace_back(x0, y0);
+        vertexes_pos.emplace_back(x0 + cover_w, y0);
+        vertexes_pos.emplace_back(x0 + cover_w, y0 + cover_h);
+        vertexes_pos.emplace_back(x0, y0 + cover_h);
     }
 
     const auto coords = getTextureCoordinates(part.cmdctrl_ >> CmdCtrl::dir_enum);
@@ -1015,7 +991,7 @@ auto getTextureCoordinates(const CmdCtrl::CharacterReadDirection crd) -> std::ve
             coords.emplace_back(TextureCoordinates{1.0, 1.0}); // lower left
             coords.emplace_back(TextureCoordinates{0.0, 1.0}); // lower right
             coords.emplace_back(TextureCoordinates{0.0, 0.0}); // upper right
-            coords.emplace_back(TextureCoordinates{0.0, 1.0}); // upper left
+            coords.emplace_back(TextureCoordinates{1.0, 0.0}); // upper left
             break;
         }
         default: {
