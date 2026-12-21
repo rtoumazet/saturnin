@@ -118,11 +118,19 @@ void Vdp1::updateResolution() { color_ram_address_offset_ = modules_.vdp2()->get
 void Vdp1::populateRenderData() {
     using Edsr = Vdp1Regs::Edsr;
 
+    // Invalidate cached textures built from data that changed since the last draw, before any part
+    // reloads them. CRAM writes invalidate every VDP1 texture (palette colors are baked into the
+    // textures at load time); VRAM writes invalidate only the textures overlapping the written
+    // ranges. Discarded textures are reloaded lazily by isTextureLoadingNeeded().
+    if (modules_.memory()->vdp1_cram_dirty_.exchange(false, std::memory_order_relaxed)) {
+        Texture::discardCache(VdpType::vdp1);
+    }
+    Texture::discardVdp1TexturesInRanges(modules_.memory()->consumeVdp1VramDirtyRanges());
+
     // A new drawing starts: the end bit has not been fetched yet.
     regs_.edsr.upd(Edsr::cef_enum, Edsr::CurrentEndBitFetchStatus::end_bit_not_fetched);
 
     vdp1_parts_.clear();
-    // Texture::discardCache(modules_.opengl(), VdpType::vdp1);
     color_offset_ = modules_.vdp2()->getColorOffset(VdpLayer::sprite);
 
     if (!walkCommandList(false)) {

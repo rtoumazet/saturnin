@@ -41,13 +41,16 @@ Texture::Texture(const VdpType    vp,
                  const u16        palette_number,
                  std::vector<u8>& texture,
                  const u16        width,
-                 const u16        height) :
+                 const u16        height,
+                 const u64        key_extra,
+                 const std::array<core::Vdp1VramRange, 2>& vram_ranges) :
     vdp_type_(vp),
     layer_(layer),
     width_(width),
     height_(height),
+    vram_ranges_(vram_ranges),
     raw_data_(std::move(texture)) {
-    key_ = calculateKey(vp, address, color_count, palette_number);
+    key_ = calculateKey(vp, address, color_count, palette_number, key_extra);
 };
 
 void Texture::shutdown() {
@@ -123,10 +126,34 @@ auto Texture::isTextureKeyStored(const size_t key) -> bool {
     return texture_storage_.contains(key);
 }
 
-auto Texture::calculateKey(const VdpType vp, const u32 address, const u8 color_count, const u16 palette_number) -> size_t {
+auto Texture::calculateKey(const VdpType vp,
+                           const u32     address,
+                           const u8      color_count,
+                           const u16     palette_number,
+                           const u64     key_extra) -> size_t {
     auto key = size_t{0};
-    uti::hashCombine(key, vp, address, color_count, palette_number);
+    uti::hashCombine(key, vp, address, color_count, palette_number, key_extra);
     return key;
+}
+
+void Texture::discardVdp1TexturesInRanges(const std::vector<core::Vdp1VramRange>& ranges) {
+    if (ranges.empty()) { return; }
+    UpdatableLock lock(storage_mutex_);
+    for (auto& [key, value] : texture_storage_) {
+        if (value->vdpType() != VdpType::vdp1) { continue; }
+        for (const auto& tex_range : value->vramRanges()) {
+            if (tex_range.size == 0) { continue; }
+            for (const auto& dirty_range : ranges) {
+                const auto overlaps = tex_range.offset < dirty_range.offset + dirty_range.size
+                                   && dirty_range.offset < tex_range.offset + tex_range.size;
+                if (overlaps) {
+                    value->isDiscarded(true);
+                    break;
+                }
+            }
+            if (value->isDiscarded()) { break; }
+        }
+    }
 }
 
 void Texture::discardCache(const VdpType t) {

@@ -71,4 +71,11 @@ constexpr auto vdp2_minimum_page_size   = u16{0x800};
 constexpr auto vdp2_bitmap_disp         = u8{17};
 constexpr auto vdp2_minimum_bitmap_size = u32{0x20000};
 
+// A byte range inside VDP1 VRAM, expressed as an offset from the start of VRAM.
+// Used to track which cached VDP1 textures must be invalidated when the game rewrites VRAM.
+struct Vdp1VramRange {
+    u32 offset{};
+    u32 size{};
+};
+
 } // namespace saturnin::core

@@ -49,7 +49,8 @@ Vdp1Part::Vdp1Part(const EmulatorModules& modules,
                    const u32              table_address,
                    const CmdCtrlType&     cmdctrl,
                    const CmdLinkType&     cmdlink,
-                   const ColorOffset&     color_offset) {
+                   const ColorOffset&     color_offset) :
+    modules_(modules) {
     common_vdp_data_.vdp_type     = VdpType::vdp1;
     common_vdp_data_.draw_type    = type;
     common_vdp_data_.color_offset = color_offset;
@@ -358,6 +359,23 @@ void Vdp1Part::SetLocalCoordinates(const s16 x, const s16 y) {
 auto Vdp1Part::getDebugDetail() -> std::string {
     auto part_detail = uti::format("Table address: [cccccc]{:#x}[]\n", table_address_);
 
+    // Priority of the part, used to sort parts for rendering (hardware draws VDP1 commands in
+    // command list order only, so this is mainly useful to spot ordering discrepancies).
+    if (common_vdp_data_.draw_type != DrawType::not_drawable && common_vdp_data_.draw_type != DrawType::undefined) {
+        part_detail += uti::format("Priority: [cccccc]{}[]\n", common_vdp_data_.priority);
+        part_detail += uti::format("Position (local coords applied): [cccccc]({}, {})[]\n", calculatedXA(), calculatedYA());
+    }
+
+    // Raw command registers, to compare bit by bit with a reference emulator.
+    part_detail += uti::format("CmdCtrl: [cccccc]{:#06x}[] CmdLink: [cccccc]{:#06x}[] CmdPmod: [cccccc]{:#06x}[]\n",
+                               cmdctrl_.data(),
+                               cmdlink_.data(),
+                               cmdpmod_.data());
+    part_detail += uti::format("CmdColr: [cccccc]{:#06x}[] CmdSrca: [cccccc]{:#06x}[] CmdSize: [cccccc]{:#06x}[]\n",
+                               cmdcolr_.data(),
+                               cmdsrca_.data(),
+                               cmdsize_.data());
+
     const auto getZoomPoint = [](const CmdCtrl::ZoomPoint zp) {
         switch (zp) {
             using enum CmdCtrl::ZoomPoint;
@@ -482,7 +500,7 @@ Gouraud shading
         }
         case normal_sprite_draw: {
             part_detail
-                += uti::format("Vertex A [cccccc]({}, {})[]", twosComplement(cmdxa_.data()), twosComplement(cmdya_.data()));
+                += uti::format("Vertex A [cccccc]({}, {})[]\n", twosComplement(cmdxa_.data()), twosComplement(cmdya_.data()));
             part_detail += uti::format("{}\n", getCharacterReadDirection(cmdctrl_ >> CmdCtrl::dir_enum));
             part_detail += uti::format("Character size: [cccccc]{} * {}[]\n",
                                        (cmdsize_ >> CmdSize::chszx_shft) * horizontal_multiplier,
@@ -876,7 +894,36 @@ void loadTextureData(const EmulatorModules& modules, Vdp1Part& part) {
     const auto      texture_size             = pixel_count * 4;
     std::vector<u8> texture_data;
     texture_data.reserve(texture_size);
-    const auto key = Texture::calculateKey(VdpType::vdp1, start_address, toUnderlying(color_mode));
+
+    // The baked texels depend on more than the source address and color mode: the color bank (or
+    // the lookup table address in mode 1) from CMDCOLR, the transparent pixel flag, the color RAM
+    // mode and the color RAM address offset all change the resulting colors. Mixing them into the
+    // key prevents parts using the same data with different settings from sharing a cached texture.
+    const auto color_bank_mask = [](const CmdPmod::ColorMode cm) -> u16 {
+        using enum CmdPmod::ColorMode;
+        switch (cm) {
+            case mode_0_16_colors_bank: return 0x0FF0;
+            case mode_1_16_colors_lookup: return 0xFFFF; // CMDCOLR holds the lookup table address
+            case mode_2_64_colors_bank: return 0x0FC0;
+            case mode_3_128_colors_bank: return 0x0F80;
+            case mode_4_256_colors_bank: return 0xFF00;
+            case mode_5_32k_colors_rgb: return 0x0000;
+        }
+        return 0x0000;
+    }(color_mode);
+
+    const auto key_extra = static_cast<u64>(part.cmdcolr_.data() & color_bank_mask)
+                         | (static_cast<u64>(toUnderlying(part.cmdpmod_ >> CmdPmod::spd_enum)) << 16)
+                         | (static_cast<u64>(toUnderlying(modules.vdp2()->getColorRamMode())) << 17)
+                         | (static_cast<u64>(color_ram_address_offset) << 25)
+                         // Character dimensions: two parts sharing the same source address with
+                         // different CMD_SIZE values must not share a cache entry, otherwise the
+                         // stored texture is replaced by whichever part loads last and the other
+                         // one renders with the wrong texture stretched into its quad.
+                         | (static_cast<u64>(texture_width) << 41)
+                         | (static_cast<u64>(texture_height) << 50);
+
+    const auto key = Texture::calculateKey(VdpType::vdp1, start_address, toUnderlying(color_mode), 0, key_extra);
 
     if (Texture::isTextureLoadingNeeded(key, texture_width, texture_height)) {
         if (modules.vdp2()->getColorRamMode() == Vdp2Regs::Ramctl::ColorRamMode::mode_2_rgb_8_bits_1024_colors) {
@@ -941,6 +988,31 @@ void loadTextureData(const EmulatorModules& modules, Vdp1Part& part) {
             }
         }
 
+        // VRAM byte size of the character data, depending on the color mode.
+        const auto vram_size = [](const CmdPmod::ColorMode cm, const u32 pixels) -> u32 {
+            using enum CmdPmod::ColorMode;
+            switch (cm) {
+                case mode_0_16_colors_bank:
+                case mode_1_16_colors_lookup: return pixels / 2; // 4 bits per pixel
+                case mode_2_64_colors_bank:
+                case mode_3_128_colors_bank:
+                case mode_4_256_colors_bank: return pixels; // 8 bits per pixel
+                case mode_5_32k_colors_rgb: return pixels * 2; // 16 bits per pixel
+            }
+            return 0;
+        }(color_mode, pixel_count);
+
+        // VRAM ranges this texture is built from, used to invalidate it when the game rewrites
+        // this data: the character data, plus the lookup table in color mode 1.
+        auto vram_ranges = std::array<core::Vdp1VramRange, 2>{};
+        vram_ranges[0]
+            = core::Vdp1VramRange{static_cast<u32>(part.cmdsrca_.data()) * vdp1_address_multiplier, vram_size};
+        if (color_mode == CmdPmod::ColorMode::mode_1_16_colors_lookup) {
+            // The lookup table is read from VRAM at CMDCOLR * 8, 16 entries of 16 bits.
+            vram_ranges[1] = core::Vdp1VramRange{static_cast<u32>(part.cmdcolr_.data()) * vdp1_address_multiplier,
+                                                 static_cast<u32>(16 * sizeof(u16))};
+        }
+
         Texture::storeTexture(Texture(VdpType::vdp1,
                                       VdpLayer::sprite,
                                       start_address,
@@ -948,7 +1020,9 @@ void loadTextureData(const EmulatorModules& modules, Vdp1Part& part) {
                                       0,
                                       texture_data,
                                       texture_width,
-                                      texture_height));
+                                      texture_height,
+                                      key_extra,
+                                      vram_ranges));
         modules.opengl()->texturing()->addOrUpdateTexture(key, VdpLayer::sprite);
     }
     part.common_vdp_data_.texture_key = key;

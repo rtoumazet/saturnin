@@ -22,6 +22,7 @@
 #pragma once
 
 #include <array>     // array
+#include <atomic>    // atomic
 #include <map>       // map
 #include <optional>  // optional
 #include <string>    // string
@@ -226,6 +227,14 @@ class Memory {
     std::array<bool, vdp2_vram_size / vdp2_minimum_bitmap_size>
         was_vdp2_bitmap_accessed_; // True when a specific VDP2 bitmap was accessed.
 
+    // Dirty tracking for VDP1 VRAM writes: one bit per 8-byte block (VDP1 character addresses are
+    // 8-byte aligned). Set by every write path (CPU, DMA, burst copy) and consumed by
+    // Vdp1::populateRenderData to invalidate cached textures built from rewritten data.
+    std::array<std::atomic<u64>, vdp1_vram_size / 8 / 64> vdp1_vram_dirty_blocks_{};
+    // True when color RAM was written since the last VDP1 draw. VDP1 textures bake palette colors
+    // at load time, so any CRAM write invalidates every cached VDP1 texture.
+    std::atomic<bool> vdp1_cram_dirty_{false};
+
     sh2::Sh2Type sh2_in_operation_; // Which SH2 is in operation
     // bool interrupt_signal_is_sent_from_master_sh2_{ false }; // InterruptCapture signal sent to the slave SH2 (minit)
     // bool interrupt_signal_is_sent_from_slave_sh2_{ false }; // InterruptCapture signal sent to the master SH2 (sinit)
@@ -299,6 +308,13 @@ class Memory {
 
     // Burst copy from one memory area to another.
     void burstCopy(const u32 source_address, const u32 destination_address, const u32 amount);
+
+    // Marks a VDP1 VRAM range as written since the last VDP1 draw, so cached textures built from
+    // this data can be invalidated. addr is a Saturn address (it is masked into VDP1 VRAM).
+    void markVdp1VramDirty(u32 addr, u32 size);
+
+    // Returns the VDP1 VRAM ranges written since the last call and clears the dirty state.
+    auto consumeVdp1VramDirtyRanges() -> std::vector<Vdp1VramRange>;
 
     // template<typename T, typename U, size_t N>
     // static auto rawRead(const std::array<U, N>& arr, u32 addr) -> T {
@@ -801,11 +817,9 @@ struct writeVdp1Ram {
     operator Memory::WriteType<T>() const {
         return [](Memory& m, const u32 addr, const T data) {
             rawWrite<T>(m.vdp1_vram_, addr & vdp1_ram_memory_mask, data);
-            // 0x25e62120
-            // if ((addr & vdp1_ram_memory_mask) == (0xE62120 & vdp1_ram_memory_mask))
-            //     m.modules_.context()->debugStatus(DebugStatus::paused);
-
-            // :TODO: Handle character address cache
+            // Track the write so cached textures built from this data are invalidated at the next
+            // VDP1 draw (VDP1 character data is cached by source address in the texture storage).
+            m.markVdp1VramDirty(addr, sizeof(T));
         };
     }
 };
@@ -891,6 +905,8 @@ struct writeVdp2Cram {
         return [](Memory& m, const u32 addr, const T data) {
             rawWrite<T>(m.vdp2_cram_, addr & vdp2_cram_memory_mask, data);
             m.was_vdp2_cram_accessed_ = true;
+            // VDP1 textures bake palette colors at load time: any CRAM write invalidates them.
+            m.vdp1_cram_dirty_ = true;
         };
     }
 };

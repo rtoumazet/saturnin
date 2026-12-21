@@ -19,10 +19,15 @@
 
 #include <saturnin/src/pch.h>
 #include <saturnin/src/video/gui.h>
+#include <fstream>          // ofstream
 #include <istream>
 #include <filesystem>       // path
+#include <regex>            // regex_replace
 #include <imgui_internal.h> // ImGuiSelectableFlags_SelectOnNav
 #include <imgui_stdlib.h>
+#ifdef _WIN32
+#include <windows.h> // GetModuleFileNameA
+#endif
 #include <saturnin/src/config.h>
 #include <saturnin/src/emulator_enums.h> // EmulationStatus
 #include <saturnin/src/locale.h>         // tr
@@ -1398,7 +1403,7 @@ void showDebugMemoryDumpWindow(core::EmulatorContext& state, bool* opened) {
 }
 
 void showDebugVdp1Window(core::EmulatorContext& state, bool* opened) {
-    const auto window_size = ImVec2(860, 320);
+    const auto window_size = ImVec2(1240, 320);
     ImGui::SetNextWindowSize(window_size);
 
     auto window_flags
@@ -1423,15 +1428,75 @@ void showDebugVdp1Window(core::EmulatorContext& state, bool* opened) {
             const auto child_size = ImVec2(310, 280);
             ImGui::BeginChild("ChildDrawList", child_size, true);
 
-            if (ImGui::BeginMenuBar()) {
-                ImGui::TextUnformatted(tr("Draw list").c_str());
-                ImGui::EndMenuBar();
+            if (ImGui::SmallButton(tr("Dump parts").c_str())) {
+                    // Writes every part's full debug detail, raw command-table words and raw VRAM
+                    // texture bytes to a file next to the executable, for offline analysis.
+                    // The file path is copied to the clipboard and logged.
+                    auto exe_dir = fs::current_path();
+#ifdef _WIN32
+                    auto       module_path = std::array<char, 32768>{};
+                    const auto len = GetModuleFileNameA(nullptr, module_path.data(), static_cast<DWORD>(module_path.size()));
+                    if (len > 0) { exe_dir = fs::path(std::string(module_path.data(), len)).parent_path(); }
+#endif
+                    const auto path   = exe_dir / "saturnin_vdp1_parts.txt";
+                    auto       out    = std::ofstream(path, std::ios::trunc);
+                    auto       parts  = state.vdp1()->vdp1Parts();
+                    const auto memory = state.memory();
+                    const auto strip_markup = [](const std::string& s) {
+                        return std::regex_replace(s, std::regex(R"(\[[0-9a-fA-F]{6}\]|\[\])"), "");
+                    };
+                    for (size_t i = 0; i < parts.size(); ++i) {
+                        auto& part = parts[i];
+                        out << "=== Part " << i << " ===\n";
+                        out << strip_markup(part.getDebugDetail()) << '\n';
+                        // Raw command table words (32 bytes), to verify field offsets.
+                        out << "CmdTable:";
+                        for (u32 off = 0; off < 0x20; off += 2) {
+                            out << ' ' << uti::format("{:04x}", memory->read<u16>(part.table_address_ + off));
+                        }
+                        out << '\n';
+                        if (part.common_vdp_data_.texture_key != 0) {
+                            out << state.opengl()->texturing()->getOpenglTextureDetails(part.common_vdp_data_.texture_key)
+                                << '\n';
+                            // Raw VRAM bytes of the texture source range, so the texture decode can be
+                            // checked offline against what the game actually wrote.
+                            const auto color_mode = static_cast<u32>(part.cmdpmod_ >> video::CmdPmod::cm_enum);
+                            const auto width      = (part.cmdsize_ >> video::CmdSize::chszx_shft) * 8;
+                            const auto height     = part.cmdsize_ >> video::CmdSize::chszy_shft;
+                            const auto pixels     = static_cast<u32>(width) * height;
+                            const auto start
+                                = video::vdp1_vram_start_address + part.cmdsrca_.data() * video::vdp1_address_multiplier;
+                            const auto vram_bytes
+                                = (color_mode <= 1) ? pixels / 2 : (color_mode == 5) ? pixels * 2 : pixels;
+                            out << uti::format("TextureSrc: start=0x{:08x} mode={} {}x{} vram_bytes={}\n",
+                                          start,
+                                          color_mode,
+                                          width,
+                                          height,
+                                          vram_bytes);
+                            constexpr auto max_dump = u32{4096};
+                            const auto     dumped   = std::min(vram_bytes, max_dump);
+                            for (u32 off = 0; off < dumped; off += 16) {
+                                out << uti::format("{:06x}:", off);
+                                for (u32 b = 0; b < 16 && off + b < dumped; ++b) {
+                                    out << ' ' << uti::format("{:02x}", memory->read<u8>(start + off + b));
+                                }
+                                out << '\n';
+                            }
+                            if (dumped < vram_bytes) { out << uti::format("... ({} more bytes not dumped)\n", vram_bytes - dumped); }
+                        }
+                    }
+                    out.close();
+                    const auto path_str = path.string();
+                    ImGui::SetClipboardText(path_str.c_str());
+                    Log::info(Logger::gui, tr("VDP1 parts dumped to {} (path copied to clipboard)"), path_str);
             }
-            const auto draw_list_size = ImVec2(310, 260);
+            ImGui::Separator();
+            const auto draw_list_size = ImVec2(310, 240);
             if (ImGui::BeginListBox("##draw_list", draw_list_size)) {
                 for (u32 n = 0; n < draw_list.size(); ++n) {
                     const bool is_selected = (current_part_idx == n);
-                    if (ImGui::Selectable(format("{}##{}", draw_list[n].debugHeader(), n).c_str(),
+                    if (ImGui::Selectable(uti::format("{}##{}", draw_list[n].debugHeader(), n).c_str(),
                                           is_selected,
                                           ImGuiSelectableFlags_SelectOnNav)) {
                         current_part_idx = n;
@@ -1451,12 +1516,21 @@ void showDebugVdp1Window(core::EmulatorContext& state, bool* opened) {
         {
             // Part detail
             if (!draw_list.empty()) {
-                const auto child_size   = ImVec2(260, 280);
-                const auto content_size = ImVec2(512, 280);
+                // Wide enough to display the longest detail lines (e.g. the color calculation
+                // description) without clipping them.
+                const auto child_size   = ImVec2(600, 280);
+                const auto content_size = ImVec2(600, 280);
 
                 ImGui::SetNextWindowContentSize(content_size);
                 ImGui::BeginChild("ChildPartDetail", child_size, ImGuiChildFlags_Borders);
                 ImGui::TextWithColors(draw_list[current_part_idx].getDebugDetail().c_str());
+                // Atlas placement of the part texture (position, size, array layer), to check that
+                // parts sharing a texture key really sample the same atlas rectangle.
+                if (draw_list[current_part_idx].common_vdp_data_.texture_key != 0) {
+                    const auto atlas_details = state.opengl()->texturing()->getOpenglTextureDetails(
+                        draw_list[current_part_idx].common_vdp_data_.texture_key);
+                    ImGui::TextUnformatted(atlas_details.c_str());
+                }
                 state.opengl()->render()->partToHighlight(draw_list[current_part_idx]);
                 ImGui::EndChild();
             }
@@ -1823,7 +1897,7 @@ void showDebugTexturesWindow(core::EmulatorContext& state, bool* opened) {
                     if (ImGui::BeginListBox("##texture_list", texture_list_size)) {
                         for (u32 n = 0; n < keys_list.size(); ++n) {
                             const bool is_selected = (current_texture_idx == n);
-                            if (ImGui::Selectable(format("{}##{}", keys_list[n].first, n).c_str(),
+                            if (ImGui::Selectable(uti::format("{}##{}", keys_list[n].first, n).c_str(),
                                                   is_selected,
                                                   ImGuiSelectableFlags_SelectOnNav)) {
                                 current_texture_idx = n;

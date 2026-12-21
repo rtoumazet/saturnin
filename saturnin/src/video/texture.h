@@ -21,8 +21,10 @@
 
 #pragma once
 
+#include <array> // array
 #include <vector> // vector
 #include <saturnin/src/emulator_defs.h>
+#include <saturnin/src/memory_constants.h> // Vdp1VramRange
 #include <saturnin/src/video/vdp2/vdp2.h> // ColorCount
 
 namespace saturnin::video {
@@ -43,7 +45,9 @@ class Texture {
             const u16        palette_number,
             std::vector<u8>& texture,
             const u16        width,
-            const u16        height);
+            const u16        height,
+            const u64        key_extra    = 0,
+            const std::array<core::Vdp1VramRange, 2>& vram_ranges = {});
     Texture(const Texture&)                      = default;
     Texture(Texture&&)                           = default;
     auto operator=(const Texture&) & -> Texture& = default;
@@ -61,6 +65,8 @@ class Texture {
     void isRecentlyUsed(const bool used) { is_recently_used_ = used; }
     auto vdpType() const { return vdp_type_; }
     auto layer() const { return layer_; }
+    // VDP1 VRAM ranges (offset + byte size) this texture was built from. Empty for VDP2 textures.
+    auto vramRanges() const -> const std::array<core::Vdp1VramRange, 2>& { return vram_ranges_; }
 
     // Releases ressources.
     void shutdown();
@@ -94,7 +100,17 @@ class Texture {
     static auto isTextureKeyStored(const size_t key) -> bool;
 
     // Calculates the texture key that will be used in the storage.
-    static auto calculateKey(const VdpType vp, const u32 address, const u8 color_count, const u16 palette_number = 0) -> size_t;
+    // key_extra allows callers (VDP1) to mix additional settings that change the baked texels
+    // (color bank, transparent pixel flag, color RAM configuration) into the key.
+    static auto calculateKey(const VdpType vp,
+                             const u32     address,
+                             const u8      color_count,
+                             const u16     palette_number = 0,
+                             const u64     key_extra      = 0) -> size_t;
+
+    // Marks cached VDP1 textures built from one of the given VRAM ranges as discarded, so they are
+    // reloaded from the current VRAM/CRAM content at the next draw.
+    static void discardVdp1TexturesInRanges(const std::vector<core::Vdp1VramRange>& ranges);
 
     // Clears the unused textures
 
@@ -135,6 +151,10 @@ class Texture {
                                           //    bool    delete_on_gpu_{false};       // True to delete the texture on the GPU.
     size_t key_{};                        // The key of the part.
     u32    api_handle_{};                 // Handle to the graphics API.
+
+    // VDP1 VRAM ranges (character data, and lookup table for color mode 1) this texture was built
+    // from. Used to invalidate the texture when the game rewrites this data. Empty for VDP2.
+    std::array<core::Vdp1VramRange, 2> vram_ranges_{};
 
     std::vector<u8> raw_data_{}; // Raw texture data.
 };

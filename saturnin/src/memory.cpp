@@ -18,6 +18,7 @@
 //
 
 #include <saturnin/src/pch.h>
+#include <bit> // countr_zero, countl_zero
 #include <saturnin/src/memory.h>
 #include <GLFW/glfw3.h>
 #include <libzippp/libzippp.h>
@@ -719,6 +720,43 @@ void Memory::burstCopy(const u32 source_address, const u32 destination_address, 
 
     memcpy(destination + (destination_address & destination_mask), source + (source_address & source_mask), amount);
 
+    // Burst copies bypass the write handlers, so dirty tracking is done here for the areas whose
+    // content is cached in textures.
+    if (destination == vdp1_vram_.data()) { markVdp1VramDirty(destination_address, amount); }
+    if (destination == vdp2_cram_.data()) {
+        // VDP1 textures bake palette colors at load time: any CRAM write invalidates them.
+        was_vdp2_cram_accessed_ = true;
+        vdp1_cram_dirty_         = true;
+    }
+
     if (uti::Range<vdp2_regs_area>::contains(destination_address)) { modules_.vdp2()->refreshRegisters(); }
+}
+
+void Memory::markVdp1VramDirty(const u32 addr, const u32 size) {
+    if (size == 0) { return; }
+    constexpr auto block_count = u32{vdp1_vram_size / 8};
+    const auto     offset      = addr & vdp1_ram_memory_mask;
+    const auto     first_block = offset >> 3;
+    const auto     last_block  = std::min((offset + size - 1) >> 3, block_count - 1);
+    for (auto block = first_block; block <= last_block; ++block) {
+        vdp1_vram_dirty_blocks_[block >> 6].fetch_or(u64{1} << (block & 0x3F), std::memory_order_relaxed);
+    }
+}
+
+auto Memory::consumeVdp1VramDirtyRanges() -> std::vector<Vdp1VramRange> {
+    auto ranges = std::vector<Vdp1VramRange>{};
+    for (u32 word_index = 0; word_index < vdp1_vram_dirty_blocks_.size(); ++word_index) {
+        const auto word = vdp1_vram_dirty_blocks_[word_index].exchange(0, std::memory_order_relaxed);
+        if (word == 0) { continue; }
+        // One range per dirty word, spanning its first to last set bit. Bits in between that were
+        // not set are included: it can only discard a texture whose data was not rewritten, which
+        // just costs one harmless reload.
+        const auto first_bit   = static_cast<u32>(std::countr_zero(word));
+        const auto last_bit    = static_cast<u32>(63 - std::countl_zero(word));
+        const auto first_block = word_index * 64 + first_bit;
+        const auto last_block  = word_index * 64 + last_bit;
+        ranges.push_back(Vdp1VramRange{first_block * 8, (last_block - first_block + 1) * 8});
+    }
+    return ranges;
 }
 } // namespace saturnin::core
