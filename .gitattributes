@@ -1,0 +1,3 @@
+# vcpkg overlay port files must keep LF line endings: vcpkg applies the
+# patches with git apply, which is sensitive to line ending changes.
+saturnin/lib/vcpkg-overlays/** text eol=lf

@@ -10,4 +10,3 @@ saturnin/saturnin.cfg
 doxygen/*
 *_suppressions.cfg
 saturnin/lang/filelist_tmp.txt
-saturnin/lib/vcpkg/vcpkg.cfg

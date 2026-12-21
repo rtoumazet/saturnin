@@ -2,7 +2,6 @@
 *.props
 .vs/*
 *.ipch
-saturnin/lib/vcpkg/vcpkg.cfg
 saturnin/compile_commands.json
 *.db-wal
 *.db-shm

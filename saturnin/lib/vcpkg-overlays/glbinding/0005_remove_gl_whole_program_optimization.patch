@@ -1,0 +1,12 @@
+diff --git a/cmake/CompileOptions.cmake b/cmake/CompileOptions.cmake
+index 07e3e3a..766aa0b 100644
+--- a/cmake/CompileOptions.cmake
++++ b/cmake/CompileOptions.cmake
+@@ -86,7 +86,6 @@ if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "MSVC")
+         $<$<CONFIG:Release>: 
+         /Gw           # -> whole program global optimization
+         /GS-          # -> buffer security check: no 
+-        /GL           # -> whole program optimization: enable link-time code generation (disables Zi)
+         /GF           # -> enable string pooling
+         >
+         

@@ -11,6 +11,7 @@ env:
   BUILD_CONFIGURATION: RelWithDebInfo
   
   VCPKG_DEFAULT_TRIPLET: x64-windows-static
+  VCPKG_OVERLAY_PORTS: ${{ github.workspace }}/saturnin/lib/vcpkg-overlays # repo-local overlay ports (glbinding /GL removal, see README)
   VCPKG_INSTALLED_DIR: ${{ github.workspace }}/vcpkg_installed   # shared by vcpkg CLI and the CMake toolchain
   VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/vcpkg-archives,readwrite
 
@@ -52,7 +53,7 @@ jobs:
         path: |
           vcpkg_installed
           vcpkg-archives
-        key: ${{ runner.os }}-vcpkg-${{ hashFiles('vcpkg.json') }}-x64-windows-static
+        key: ${{ runner.os }}-vcpkg-${{ hashFiles('vcpkg.json') }}-${{ hashFiles('saturnin/lib/vcpkg-overlays/**') }}-x64-windows-static
         restore-keys: ${{ runner.os }}-vcpkg-
         
     - name: Install vcpkg dependencies
@@ -68,6 +69,7 @@ jobs:
         -A ${{ env.BUILD_PLATFORM }}
         -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
         -DVCPKG_TARGET_TRIPLET=${{ env.VCPKG_DEFAULT_TRIPLET }}
+        -DVCPKG_OVERLAY_PORTS="${{ github.workspace }}/saturnin/lib/vcpkg-overlays"
         -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
     
     # Git Bash on the Windows runners has no `unzip`, but some actions call it, e.g.
