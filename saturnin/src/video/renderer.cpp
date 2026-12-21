@@ -21,5 +21,18 @@
 
 #include <saturnin/src/pch.h>
 #include <saturnin/src/video/renderer.h>
+#include <saturnin/src/locale.h> // tr
 
-namespace saturnin::video {}
+namespace saturnin::video {
+
+auto rendererTypeName(const RendererType type) -> std::string {
+    switch (type) {
+        using enum RendererType;
+        case renderer_opengl_modern:         return core::tr("Modern OpenGL");
+        case renderer_opengl_compute_shader: return core::tr("OpenGL compute shader");
+        case renderer_vulkan:                return core::tr("Vulkan");
+        default:                             return {};
+    }
+}
+
+} // namespace saturnin::video

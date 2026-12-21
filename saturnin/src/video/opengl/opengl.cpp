@@ -52,6 +52,7 @@
 #include <saturnin/src/video/opengl/opengl_texturing.h>
 #include <saturnin/src/video/opengl/opengl_utilities.h>
 #include <saturnin/src/video/opengl/opengl_texturing.h>
+#include <saturnin/src/video/renderer.h> // rendererTypeName
 #include <saturnin/src/video/texture.h>
 #include <saturnin/src/video/vdp_common.h>
 #include <saturnin/src/resource_holder.hpp>
@@ -186,8 +187,10 @@ auto runOpengl(core::EmulatorContext& state) -> s32 {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 9);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 9);
     }
-    const std::string window_title
-        = util::format(core::tr("Saturnin {0} - {1} rendering"), core::saturnin_version, core::tr("Modern"));
+    const auto requested_renderer = is_compute_shader ? RendererType::renderer_opengl_compute_shader
+                                                      : RendererType::renderer_opengl_modern;
+    const std::string window_title = util::format(core::tr("Saturnin {0} - {1} rendering"),
+                                                  core::saturnin_version, rendererTypeName(requested_renderer));
 
     auto window = createMainWindow(minimum_window_width, minimum_window_height, window_title);
     if (window == nullptr && is_compute_shader) {
@@ -208,6 +211,14 @@ auto runOpengl(core::EmulatorContext& state) -> s32 {
     }
     if (window == nullptr) { return EXIT_FAILURE; }
     state.openglWindow(window);
+
+    // Updates the title if the compute shader request fell back to the modern OpenGL renderer.
+    if (state.opengl()->isModernRendererForced()) {
+        const std::string fallback_title
+            = util::format(core::tr("Saturnin {0} - {1} rendering"), core::saturnin_version,
+                           rendererTypeName(RendererType::renderer_opengl_modern));
+        glfwSetWindowTitle(window, fallback_title.c_str());
+    }
 
     glfwSetWindowCloseCallback(window, windowCloseCallback);
     glfwSetWindowSizeCallback(window, windowSizeCallback);

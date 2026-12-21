@@ -19,8 +19,13 @@
 
 #pragma once
 
+#include <string>
+
 namespace saturnin::video {
 enum class RendererType { renderer_opengl_modern, renderer_opengl_compute_shader, renderer_vulkan };
+
+// Returns the translatable display name of a renderer type.
+[[nodiscard]] auto rendererTypeName(RendererType type) -> std::string;
 
 class Renderer {
   public:
