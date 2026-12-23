@@ -52,6 +52,7 @@ constexpr auto vdp2_cram_memory_mask        = u32{0xFFF};
 constexpr auto vdp2_registers_memory_mask   = u32{0x1FF};
 constexpr auto scu_memory_mask              = u32{0xFF};
 constexpr auto workram_high_memory_mask     = u32{0xFFFFF};
+constexpr auto sound_ram_memory_mask        = u32{0xFFFFF};
 constexpr auto stv_io_port_a                = u32{0x400001};
 constexpr auto stv_io_port_b                = u32{0x400003};
 constexpr auto stv_io_port_c                = u32{0x400005};

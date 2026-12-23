@@ -20,6 +20,7 @@
 #include <saturnin/src/pch.h>
 #include <saturnin/src/config.h>
 #include <GLFW/glfw3.h> // GLFW_KEYS
+#include <cctype> // std::tolower
 #include <filesystem>
 #include <iostream> // cout
 #include <saturnin/src/log.h>
@@ -31,6 +32,15 @@ namespace uti    = saturnin::utilities;
 namespace saturnin::core {
 
 using core::Log;
+
+namespace {
+// Configuration values may be written in any case (ST-V game files use uppercase, e.g. "ODD_INTERLEAVED"),
+// while the lookup maps use lowercase keys: normalize the key before looking it up.
+auto toLowerCopy(std::string str) -> std::string {
+    std::transform(str.begin(), str.end(), str.begin(), [](const unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return str;
+}
+} // namespace
 
 Config::Config(std::string_view configuration_filename) : filename_(configuration_filename) {
     using enum AccessKeys;
@@ -342,9 +352,9 @@ auto Config::readPeripheralConfiguration(const AccessKeys& key) -> std::vector<P
     return pad_values;
 }
 
-auto Config::getRomLoad(const std::string& key) -> RomLoad { return rom_load_[key]; }
+auto Config::getRomLoad(const std::string& key) -> RomLoad { return rom_load_[toLowerCopy(key)]; }
 
-auto Config::getRomType(const std::string& key) -> RomType { return rom_type_[key]; }
+auto Config::getRomType(const std::string& key) -> RomType { return rom_type_[toLowerCopy(key)]; }
 
 auto Config::getHardwareMode(const std::string& key) -> HardwareMode { return hardware_mode_[key]; }
 
