@@ -677,11 +677,11 @@ auto Memory::getAreaData(u32 addr) -> AreaMask {
         return std::tuple(stv_io_.data(), stv_io_memory_mask);
     } else if (uti::Range<cart_area>::contains(addr)) {
         return std::tuple(cart_.data(), cart_memory_mask);
-    }
-    // else if (scsp_address.start <= addr <= scsp_address.end) {
-    //     return std::pair(sound_ram_.data());
-    // }
-    else if (uti::Range<vdp1_ram_area>::contains(addr)) {
+    } else if (uti::Range<scsp_area>::contains(addr) && ((addr & 0x1FFFFF) < 0x80000)) {
+        // SCSP sound RAM window only (mirrors Scsp's sound_ram_mask/sound_ram_upper_boundary): the SCSP
+        // registers and the gap above the sound RAM are not plain memory and must not be burst-copied.
+        return std::tuple(sound_ram_.data(), sound_ram_memory_mask);
+    } else if (uti::Range<vdp1_ram_area>::contains(addr)) {
         return std::tuple(vdp1_vram_.data(), vdp1_ram_memory_mask);
     } else if (uti::Range<vdp1_fb_area>::contains(addr)) {
         return std::tuple(vdp1_framebuffer_.data(), vdp1_framebuffer_memory_mask);
@@ -718,7 +718,22 @@ void Memory::burstCopy(const u32 source_address, const u32 destination_address, 
     const auto& [source, source_mask]           = *source_area;
     const auto& [destination, destination_mask] = *destination_area;
 
-    memcpy(destination + (destination_address & destination_mask), source + (source_address & source_mask), amount);
+    // The SCSP sound RAM stores bytes swapped within each 16-bit word (cf. Scsp::read/write): burst copies
+    // with the SCSP as an endpoint must use the same byte mapping as CPU accesses instead of a raw memcpy.
+    const auto source_is_scsp      = (source == sound_ram_.data());
+    const auto destination_is_scsp = (destination == sound_ram_.data());
+
+    if (source_is_scsp || destination_is_scsp) {
+        for (u32 i = 0; i < amount; ++i) {
+            auto src_offset = (source_address + i) & source_mask;
+            auto dst_offset = (destination_address + i) & destination_mask;
+            if (source_is_scsp) { src_offset ^= 1; }
+            if (destination_is_scsp) { dst_offset ^= 1; }
+            destination[dst_offset] = source[src_offset];
+        }
+    } else {
+        memcpy(destination + (destination_address & destination_mask), source + (source_address & source_mask), amount);
+    }
 
     // Burst copies bypass the write handlers, so dirty tracking is done here for the areas whose
     // content is cached in textures.
