@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include <atomic> // atomic
 #include <memory> // unique_ptr
 #include <string> // string
 #include <thread> // jthread
@@ -126,21 +127,21 @@ class EmulatorContext {
     void hardwareMode(const HardwareMode hm) { hardware_mode_ = hm; };
 
     // Sets the emulation status of the emulator.
-    void emulationStatus(const EmulationStatus status) { emulation_status_ = status; };
+    void emulationStatus(const EmulationStatus status) { emulation_status_.store(status); };
 
     // Gets the current emulation status
-    auto emulationStatus() const { return emulation_status_; };
+    auto emulationStatus() const -> EmulationStatus { return emulation_status_.load(); };
     // Sets the rendering status of the emulator.
-    void renderingStatus(const RenderingStatus status) { rendering_status_ = status; };
+    void renderingStatus(const RenderingStatus status) { rendering_status_.store(status); };
 
     // Gets the current rendering status.
-    [[nodiscard]] auto renderingStatus() const -> RenderingStatus { return rendering_status_; };
+    [[nodiscard]] auto renderingStatus() const -> RenderingStatus { return rendering_status_.load(); };
 
     // Sets the debug status of the emulator.
     void debugStatus(const DebugStatus status);
 
     // Gets the current debug status.
-    [[nodiscard]] auto debugStatus() const -> DebugStatus { return debug_status_; };
+    [[nodiscard]] auto debugStatus() const -> DebugStatus { return debug_status_.load(); };
 
     // Updates the debug status
     void updateDebugStatus(const DebugPosition pos, const sh2::Sh2Type type);
@@ -173,10 +174,10 @@ class EmulatorContext {
     std::unique_ptr<video::Vdp2>   vdp2_;       // Vdp2 object
     std::unique_ptr<video::Opengl> opengl_;     // Opengl object
 
-    HardwareMode    hardware_mode_{HardwareMode::saturn};        // Hardware mode
-    EmulationStatus emulation_status_{EmulationStatus::stopped}; // Emulation status
-    RenderingStatus rendering_status_{RenderingStatus::running}; // Rendering status.
-    DebugStatus     debug_status_{DebugStatus::disabled};        // Debug status.
+    HardwareMode                 hardware_mode_{HardwareMode::saturn};        // Hardware mode
+    std::atomic<EmulationStatus> emulation_status_{EmulationStatus::stopped}; // Emulation status
+    std::atomic<RenderingStatus> rendering_status_{RenderingStatus::running}; // Rendering status.
+    std::atomic<DebugStatus>     debug_status_{DebugStatus::disabled};        // Debug status.
 
     // Command line variables
     std::string command_line_{};         // Command line content

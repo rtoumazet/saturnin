@@ -44,12 +44,6 @@ void windowCloseCallback(GLFWwindow* window) {
     auto state = static_cast<core::EmulatorContext*>(glfwGetWindowUserPointer(window));
     state->stopEmulation();
     state->renderingStatus(core::RenderingStatus::stopped);
-
-    // Adding a delay to allow the thread to finish cleanly.
-    using namespace std::this_thread;     // sleep_for
-    using namespace std::chrono_literals; // ms
-    const auto time_to_sleep = 20ms;
-    sleep_for(time_to_sleep);
 }
 
 auto loadPngImage(const char* filename) -> GLFWimage {
