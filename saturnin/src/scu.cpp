@@ -37,7 +37,12 @@ namespace saturnin::core {
 // Write to VP1 registers (B-Bus) must use 2 bytes
 // Access to Workram L not possible
 // During DMA operation A -> B or B -> A, no CPU access to A-Bus
-Scu::Scu(EmulatorContext* ec) : modules_(ec) { initializeRegisters(); };
+Scu::Scu(EmulatorContext* ec) : modules_(ec) { reset(); };
+
+void Scu::reset() {
+    initializeRegisters();
+    dma_queue_.clear();
+}
 
 auto Scu::read32(const u32 addr) const -> u32 {
     switch (addr) {

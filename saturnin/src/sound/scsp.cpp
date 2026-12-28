@@ -59,6 +59,10 @@ void Scsp::reset() {
     m68k_pulse_reset();
     calculateSamplesPerFrame();
     calculate68KCyclesRatio();
+
+    // Cycle bookkeeping restarts from zero.
+    elapsed_68k_cycles_ = 0;
+    pending_68k_cycles_ = 0.0;
 }
 
 void Scsp::run(const u32 cycles) {

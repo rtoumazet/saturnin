@@ -75,6 +75,13 @@ void Vdp2::initialize() {
     disabled_scroll_screens_[ScrollScreen::nbg3] = false;
     disabled_scroll_screens_[ScrollScreen::rbg0] = false;
     disabled_scroll_screens_[ScrollScreen::rbg1] = false;
+
+    // Timing state machine: a reset restarts the frame from scratch.
+    elapsed_frame_cycles_ = 0;
+    elapsed_line_cycles_  = 0;
+    is_vblank_current_    = false;
+    is_hblank_current_    = false;
+    timer_0_counter_      = 0;
 }
 
 void Vdp2::run(const u8 cycles) {

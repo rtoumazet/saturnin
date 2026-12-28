@@ -147,7 +147,7 @@ auto EmulatorContext::initialize(int argc, char* argv[]) -> bool {
 
 void EmulatorContext::reset() const { EmulatorContext(); }
 
-void EmulatorContext::startEmulation() {
+void EmulatorContext::startEmulation(const bool soft_setup) {
     switch (emulationStatus()) {
         using enum EmulationStatus;
         case running: {
@@ -160,7 +160,7 @@ void EmulatorContext::startEmulation() {
             debugStatus(DebugStatus::disabled);
             emulationStatus(EmulationStatus::running);
 
-            emulation_main_thread_ = std::jthread(&EmulatorContext::emulationMainThread, this);
+            emulation_main_thread_ = std::jthread(&EmulatorContext::emulationMainThread, this, soft_setup);
             break;
         }
         default: break;
@@ -172,6 +172,17 @@ void EmulatorContext::stopEmulation() {
     if (emulation_main_thread_.joinable()) { emulation_main_thread_.join(); }
 }
 
+void EmulatorContext::softReset() {
+    if (hardwareMode() != HardwareMode::saturn) {
+        Log::warning(Logger::main, tr("Soft reset is only available in Saturn mode."));
+        return;
+    }
+    // The module resets run inside the new emulation thread (emulationSetupSoft),
+    // so the GUI thread never touches module state while it could be in use.
+    stopEmulation();
+    startEmulation(true);
+}
+
 void EmulatorContext::pauseEmulation() { debugStatus(DebugStatus::paused); }
 
 void EmulatorContext::emulationSetup() {
@@ -180,6 +191,7 @@ void EmulatorContext::emulationSetup() {
     sh2::sh2CoreSetup(config());
     masterSh2()->powerOnReset();
     slaveSh2()->powerOnReset();
+    scu()->reset();
     smpc()->initialize();
     cdrom()->initialize();
     vdp1()->initialize();
@@ -187,10 +199,31 @@ void EmulatorContext::emulationSetup() {
     scsp()->initialize();
 }
 
-void EmulatorContext::emulationMainThread() {
+void EmulatorContext::emulationSetupSoft() {
+    // Reset button semantics: the chips are reset but Memory::initialize() is
+    // deliberately skipped so RAM arrays, ROM/cart content, backup RAM and
+    // EEPROM are preserved (in ST-V mode a reload would also swap the cart
+    // area a second time). sh2CoreSetup is idempotent and kept so this path is
+    // safe even if it ever runs before a hard setup.
+    sh2::sh2CoreSetup(config());
+    masterSh2()->powerOnReset();
+    slaveSh2()->powerOnReset();
+    scu()->reset();
+    smpc()->softReset();
+    cdrom()->initialize();
+    vdp1()->initialize();
+    vdp2()->initialize();
+    scsp()->initialize();
+}
+
+void EmulatorContext::emulationMainThread(const bool soft_setup) {
     Log::info(Logger::main, tr("Emulation main thread started"));
     try {
-        emulationSetup();
+        if (soft_setup) {
+            emulationSetupSoft();
+        } else {
+            emulationSetup();
+        }
 
         while (emulationStatus() == EmulationStatus::running) {
             if (debugStatus() != DebugStatus::paused) {

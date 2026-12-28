@@ -96,13 +96,18 @@ class EmulatorContext {
     void reset() const;
 
     // Starts the emulation.
-    void startEmulation();
+    void startEmulation(bool soft_setup = false);
 
     // Stops the emulation.
     void stopEmulation();
 
     // Pauses the emulation.
     void pauseEmulation();
+
+    // Soft reset (console reset button semantics): stops the emulation, resets
+    // the chips but preserves RAM arrays, ROM/cart content, backup RAM and
+    // EEPROM, then restarts with the soft setup path. Saturn mode only.
+    void softReset();
 
     // Starts the emulator GUI.
     void startInterface();
@@ -156,11 +161,14 @@ class EmulatorContext {
     void dumpTrace() const;
 
   private:
-    // Sets up the various emulator modules.
+    // Sets up the various emulator modules (hard setup: memory is initialized).
     void emulationSetup();
 
+    // Soft setup (reset button): chips are reset but memory content is preserved.
+    void emulationSetupSoft();
+
     // Emulation main thread.
-    void emulationMainThread();
+    void emulationMainThread(bool soft_setup);
 
     std::unique_ptr<Config>        config_;     // Configuration object
     std::unique_ptr<Memory>        memory_;     // Memory object

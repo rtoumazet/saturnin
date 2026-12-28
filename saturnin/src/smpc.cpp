@@ -340,6 +340,30 @@ void Smpc::reset() {
     port_2_status_  = modules_.config()->configToPortStatus(p2c);
 }
 
+void Smpc::softReset() {
+    // Reset button semantics: the SMPC drives the reset line but is not itself
+    // reset, so the system clock, SMEM, peripheral mappings, EEPROM content and
+    // the reset enable flag survive. Only the SH2-visible registers and a
+    // pending command are cleared so the booting BIOS sees a clean state.
+    regs_.comreg = {};
+    regs_.sr     = {};
+    regs_.sf     = {};
+    for (u8 i = 0; i < input_registers_number; ++i) {
+        regs_.ireg[i] = {};
+    }
+    for (u8 i = 0; i < output_registers_number; ++i) {
+        regs_.oreg[i] = {};
+    }
+    regs_.pdr1  = {};
+    regs_.pdr2  = {};
+    regs_.ddr1  = {};
+    regs_.ddr2  = {};
+    regs_.iosel = {};
+    regs_.exle  = {};
+
+    command_remaining_cycles_ = 0;
+}
+
 auto Smpc::calculateCyclesNumber(const std::chrono::duration<double>& d) const -> u32 {
     using seconds             = std::chrono::duration<double>;
     const auto cycle_duration = seconds{(static_cast<double>(1) / static_cast<double>(uti::toUnderlying(clock_)))};
