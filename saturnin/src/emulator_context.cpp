@@ -148,17 +148,19 @@ auto EmulatorContext::initialize(int argc, char* argv[]) -> bool {
 void EmulatorContext::reset() const { EmulatorContext(); }
 
 void EmulatorContext::startEmulation() {
-    switch (emulation_status_) {
+    switch (emulationStatus()) {
         using enum EmulationStatus;
         case running: {
             debugStatus(DebugStatus::disabled);
             return;
         }
         case stopped: {
+            // A fresh emulation thread always starts with debugging disabled, so that a
+            // previous Pause (or step mode) cannot leave the new thread spinning idle.
+            debugStatus(DebugStatus::disabled);
             emulationStatus(EmulationStatus::running);
 
             emulation_main_thread_ = std::jthread(&EmulatorContext::emulationMainThread, this);
-            if (emulation_main_thread_.joinable()) { emulation_main_thread_.detach(); }
             break;
         }
         default: break;
@@ -166,7 +168,7 @@ void EmulatorContext::startEmulation() {
 }
 
 void EmulatorContext::stopEmulation() {
-    emulation_status_ = core::EmulationStatus::stopped;
+    emulationStatus(core::EmulationStatus::stopped);
     if (emulation_main_thread_.joinable()) { emulation_main_thread_.join(); }
 }
 
@@ -226,7 +228,7 @@ void EmulatorContext::startInterface() {
     }
 }
 
-void EmulatorContext::debugStatus(const DebugStatus status) { debug_status_ = status; };
+void EmulatorContext::debugStatus(const DebugStatus status) { debug_status_.store(status); };
 
 void EmulatorContext::updateDebugStatus(const DebugPosition pos, const sh2::Sh2Type type) {
     const auto status = debugStatus();
