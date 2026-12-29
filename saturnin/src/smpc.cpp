@@ -300,7 +300,8 @@ void StvBoardControls::fromConfig(std::vector<PeripheralKey> config) {
     p2_start       = config[5];
 }
 
-void Smpc::clearRegisters() {
+void Smpc::reset(const bool soft) {
+    // SH2-visible registers (common to both reset flavors).
     regs_.comreg = {};
     regs_.sr     = {};
     regs_.sf     = {};
@@ -316,10 +317,15 @@ void Smpc::clearRegisters() {
     regs_.ddr2  = {};
     regs_.iosel = {};
     regs_.exle  = {};
-}
 
-void Smpc::reset() {
-    clearRegisters();
+    if (soft) {
+        // Reset button semantics: the SMPC drives the reset line but is not
+        // itself reset, so the system clock, SMEM, peripheral mappings, EEPROM
+        // content and the reset enable flag survive. Only a pending command is
+        // cancelled so the booting BIOS sees a clean state.
+        command_remaining_cycles_ = 0;
+        return;
+    }
 
     eeprom_.reset();
 
@@ -342,16 +348,6 @@ void Smpc::reset() {
 
     std::string p2c = modules_.config()->readValue(core::AccessKeys::cfg_controls_saturn_player_2_connection);
     port_2_status_  = modules_.config()->configToPortStatus(p2c);
-}
-
-void Smpc::softReset() {
-    // Reset button semantics: the SMPC drives the reset line but is not itself
-    // reset, so the system clock, SMEM, peripheral mappings, EEPROM content and
-    // the reset enable flag survive. Only the SH2-visible registers and a
-    // pending command are cleared so the booting BIOS sees a clean state.
-    clearRegisters();
-
-    command_remaining_cycles_ = 0;
 }
 
 auto Smpc::calculateCyclesNumber(const std::chrono::duration<double>& d) const -> u32 {

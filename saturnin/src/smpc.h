@@ -336,10 +336,13 @@ class Smpc {
     // Initializes the SMPC module.
     void initialize();
 
-    // Soft reset (console reset button semantics): clears the SH2-visible
-    // registers and a pending command, but preserves clock, SMEM, mappings,
-    // EEPROM content and the reset enable flag (the SMPC is not itself reset).
-    void softReset();
+    // Resets the SMPC. Full reset (soft = false, default): clears the
+    // SH2-visible registers, EEPROM and SMEM, and reloads clock/port config.
+    // Soft reset (soft = true, console reset button semantics): clears only
+    // the SH2-visible registers and a pending command, preserving clock, SMEM,
+    // mappings, EEPROM content and the reset enable flag (the SMPC drives the
+    // reset line but is not itself reset).
+    void reset(bool soft = false);
 
     // SMPC status accessors
     auto isSlaveSh2On() const -> bool { return is_slave_sh2_on_; };
@@ -363,12 +366,6 @@ class Smpc {
   private:
     static constexpr u8 input_registers_number{7};
     static constexpr u8 output_registers_number{32};
-
-    // Resets the SMPC.
-    void reset();
-
-    // Clears the SH2-visible registers (shared by the full and soft reset).
-    void clearRegisters();
 
     // Sets the SMPC command duration.
     void setCommandDuration();

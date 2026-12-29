@@ -197,7 +197,7 @@ void EmulatorContext::emulationSetup(const bool soft_setup) {
     slaveSh2()->powerOnReset();
     scu()->reset();
     if (soft_setup) {
-        smpc()->softReset();
+        smpc()->reset(true);
     } else {
         smpc()->initialize();
     }
