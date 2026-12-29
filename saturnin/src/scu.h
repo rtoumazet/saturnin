@@ -158,9 +158,6 @@ class Scu {
     //[[nodiscard]] auto emulatorContext() const -> EmulatorContext*;
     //[[nodiscard]] auto memory() const -> Memory*;
   private:
-    // Initializes the SCU registers.
-    void initializeRegisters();
-
     // Configures the DMA transfer.
     auto configureDmaTransfer(DmaLevel level) -> DmaConfiguration;
 

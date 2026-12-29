@@ -39,11 +39,6 @@ namespace saturnin::core {
 // During DMA operation A -> B or B -> A, no CPU access to A-Bus
 Scu::Scu(EmulatorContext* ec) : modules_(ec) { reset(); };
 
-void Scu::reset() {
-    initializeRegisters();
-    dma_queue_.clear();
-}
-
 auto Scu::read32(const u32 addr) const -> u32 {
     switch (addr) {
         case dsp_program_control_port: return regs_.ppaf.data();
@@ -641,7 +636,7 @@ void Scu::clearInterruptFlag(const Interrupt& i) {
     regs_.ist.upd(i.status, Ist::InterruptEnable::disabled);
 }
 
-void Scu::initializeRegisters() {
+void Scu::reset() {
     // DMA
     constexpr auto address_add_default_value = u32{0x101};
     regs_.d0ad                               = address_add_default_value;
@@ -679,6 +674,8 @@ void Scu::initializeRegisters() {
     // SCU control
     rawWrite<u32>(modules_.memory()->scu_, scu_sdram_select_register & scu_memory_mask, 0x00000000);
     rawWrite<u32>(modules_.memory()->scu_, scu_version_register & scu_memory_mask, 0x00000000);
+
+    dma_queue_.clear();
 }
 
 auto Scu::configureDmaTransfer(const DmaLevel level) -> DmaConfiguration {
