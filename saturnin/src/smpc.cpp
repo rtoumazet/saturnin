@@ -300,7 +300,7 @@ void StvBoardControls::fromConfig(std::vector<PeripheralKey> config) {
     p2_start       = config[5];
 }
 
-void Smpc::reset() {
+void Smpc::clearRegisters() {
     regs_.comreg = {};
     regs_.sr     = {};
     regs_.sf     = {};
@@ -316,6 +316,10 @@ void Smpc::reset() {
     regs_.ddr2  = {};
     regs_.iosel = {};
     regs_.exle  = {};
+}
+
+void Smpc::reset() {
+    clearRegisters();
 
     eeprom_.reset();
 
@@ -345,21 +349,7 @@ void Smpc::softReset() {
     // reset, so the system clock, SMEM, peripheral mappings, EEPROM content and
     // the reset enable flag survive. Only the SH2-visible registers and a
     // pending command are cleared so the booting BIOS sees a clean state.
-    regs_.comreg = {};
-    regs_.sr     = {};
-    regs_.sf     = {};
-    for (u8 i = 0; i < input_registers_number; ++i) {
-        regs_.ireg[i] = {};
-    }
-    for (u8 i = 0; i < output_registers_number; ++i) {
-        regs_.oreg[i] = {};
-    }
-    regs_.pdr1  = {};
-    regs_.pdr2  = {};
-    regs_.ddr1  = {};
-    regs_.ddr2  = {};
-    regs_.iosel = {};
-    regs_.exle  = {};
+    clearRegisters();
 
     command_remaining_cycles_ = 0;
 }

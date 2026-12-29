@@ -185,31 +185,22 @@ void EmulatorContext::softReset() {
 
 void EmulatorContext::pauseEmulation() { debugStatus(DebugStatus::paused); }
 
-void EmulatorContext::emulationSetup() {
-    memory()->initialize(hardware_mode_);
+void EmulatorContext::emulationSetup(const bool soft_setup) {
+    // Hard setup initializes memory (BIOS/ROM load). Soft setup (reset button)
+    // deliberately skips it so RAM arrays, ROM/cart content, backup RAM and
+    // EEPROM are preserved — in ST-V mode a reload would also swap the cart
+    // area a second time.
+    if (!soft_setup) { memory()->initialize(hardware_mode_); }
 
     sh2::sh2CoreSetup(config());
     masterSh2()->powerOnReset();
     slaveSh2()->powerOnReset();
     scu()->reset();
-    smpc()->initialize();
-    cdrom()->initialize();
-    vdp1()->initialize();
-    vdp2()->initialize();
-    scsp()->initialize();
-}
-
-void EmulatorContext::emulationSetupSoft() {
-    // Reset button semantics: the chips are reset but Memory::initialize() is
-    // deliberately skipped so RAM arrays, ROM/cart content, backup RAM and
-    // EEPROM are preserved (in ST-V mode a reload would also swap the cart
-    // area a second time). sh2CoreSetup is idempotent and kept so this path is
-    // safe even if it ever runs before a hard setup.
-    sh2::sh2CoreSetup(config());
-    masterSh2()->powerOnReset();
-    slaveSh2()->powerOnReset();
-    scu()->reset();
-    smpc()->softReset();
+    if (soft_setup) {
+        smpc()->softReset();
+    } else {
+        smpc()->initialize();
+    }
     cdrom()->initialize();
     vdp1()->initialize();
     vdp2()->initialize();
@@ -219,11 +210,7 @@ void EmulatorContext::emulationSetupSoft() {
 void EmulatorContext::emulationMainThread(const bool soft_setup) {
     Log::info(Logger::main, tr("Emulation main thread started"));
     try {
-        if (soft_setup) {
-            emulationSetupSoft();
-        } else {
-            emulationSetup();
-        }
+        emulationSetup(soft_setup);
 
         while (emulationStatus() == EmulationStatus::running) {
             if (debugStatus() != DebugStatus::paused) {

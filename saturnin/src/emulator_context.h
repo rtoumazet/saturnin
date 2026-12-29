@@ -161,11 +161,9 @@ class EmulatorContext {
     void dumpTrace() const;
 
   private:
-    // Sets up the various emulator modules (hard setup: memory is initialized).
-    void emulationSetup();
-
-    // Soft setup (reset button): chips are reset but memory content is preserved.
-    void emulationSetupSoft();
+    // Sets up the various emulator modules. Hard setup (soft_setup = false)
+    // initializes memory; soft setup (reset button) preserves its content.
+    void emulationSetup(bool soft_setup);
 
     // Emulation main thread.
     void emulationMainThread(bool soft_setup);

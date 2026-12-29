@@ -367,6 +367,9 @@ class Smpc {
     // Resets the SMPC.
     void reset();
 
+    // Clears the SH2-visible registers (shared by the full and soft reset).
+    void clearRegisters();
+
     // Sets the SMPC command duration.
     void setCommandDuration();
 
