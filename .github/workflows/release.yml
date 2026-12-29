@@ -34,7 +34,7 @@ jobs:
         vcpkgDirectory: D:\a\saturnin\saturnin\vcpkg
 
     - name: Cache vcpkg dependencies
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           vcpkg_installed
