@@ -94,7 +94,7 @@ void showCoreWindow(GuiConfiguration& conf, core::EmulatorContext& state) {
     const auto pos_x = float{ImGui::GetMainViewport()->Pos.x + ImGui::GetMainViewport()->Size.x};
     const auto pos_y = float{ImGui::GetMainViewport()->Pos.y};
     ImGui::SetNextWindowPos(ImVec2(pos_x, pos_y), ImGuiCond_Once);
-    const auto size = ImVec2(275, 80);
+    const auto size = ImVec2(330, 80);
     ImGui::SetNextWindowSize(size);
 
     auto wc                     = ImGuiWindowClass{};
@@ -105,7 +105,7 @@ void showCoreWindow(GuiConfiguration& conf, core::EmulatorContext& state) {
 
     showMainMenu(conf, state);
 
-    const auto button_width = ImVec2(80, 0);
+    const auto button_width = ImVec2(70, 0);
     const auto label_run    = icon_play + tr("Run");
     if (ImGui::Button(label_run.c_str(), button_width)) { state.startEmulation(); }
     ImGui::SameLine();
@@ -117,6 +117,15 @@ void showCoreWindow(GuiConfiguration& conf, core::EmulatorContext& state) {
         state.stopEmulation();
         conf.show_debug_sh2 = false;
     }
+    ImGui::SameLine();
+    // Reset button (console reset button semantics): only available in Saturn
+    // mode and when the emulated software has not disabled it via the SMPC
+    // RESDISA command. Greyed out otherwise.
+    const bool reset_allowed = state.hardwareMode() == core::HardwareMode::saturn && state.smpc()->isSoftResetAllowed();
+    const auto label_reset = tr("Reset");
+    if (!reset_allowed) { ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)); }
+    if (ImGui::Button(label_reset.c_str(), button_width) && reset_allowed) { state.softReset(); }
+    if (!reset_allowed) { ImGui::PopStyleColor(); }
 
     ImGui::End();
 }

@@ -22,6 +22,7 @@
 #pragma once
 
 #include <array>        // array
+#include <atomic>       // atomic
 #include <bitset>       // bitset
 #include <chrono>       // duration
 #include <vector>       // vector
@@ -335,9 +336,18 @@ class Smpc {
     // Initializes the SMPC module.
     void initialize();
 
+    // Resets the SMPC. Full reset (soft = false, default): clears the
+    // SH2-visible registers, EEPROM and SMEM, and reloads clock/port config.
+    // Soft reset (soft = true, console reset button semantics): clears only
+    // the SH2-visible registers and a pending command, preserving clock, SMEM,
+    // mappings, EEPROM content and the reset enable flag (the SMPC drives the
+    // reset line but is not itself reset).
+    void reset(bool soft = false);
+
     // SMPC status accessors
     auto isSlaveSh2On() const -> bool { return is_slave_sh2_on_; };
     auto isSoundOn() const -> bool { return is_sound_on_; };
+    auto isSoftResetAllowed() const -> bool { return is_soft_reset_allowed_.load(); };
 
     // Runs the SMPC module for the given cycles.
     void run(s8 cycles);
@@ -356,9 +366,6 @@ class Smpc {
   private:
     static constexpr u8 input_registers_number{7};
     static constexpr u8 output_registers_number{32};
-
-    // Resets the SMPC.
-    void reset();
 
     // Sets the SMPC command duration.
     void setCommandDuration();
@@ -401,12 +408,12 @@ class Smpc {
 
     s32 command_remaining_cycles_{}; // The command remaining cycles
 
-    bool is_master_sh2_on_{false};      // Master SH2 status
-    bool is_slave_sh2_on_{false};       // Slave SH2 status
-    bool is_sound_on_{false};           // Sound status
-    bool is_soft_reset_allowed_{false}; // NMI generation from reset button status
-    bool is_horizontal_res_352{false};  // Horizontal resolution (320/352)
-    bool is_cd_on_{false};              // CD status
+    bool              is_master_sh2_on_{false};      // Master SH2 status
+    bool              is_slave_sh2_on_{false};       // Slave SH2 status
+    bool              is_sound_on_{false};           // Sound status
+    std::atomic<bool> is_soft_reset_allowed_{false}; // NMI generation from reset button status (also read by the GUI thread)
+    bool              is_horizontal_res_352{false};  // Horizontal resolution (320/352)
+    bool              is_cd_on_{false};              // CD status
 
     bool            is_intback_processing_{false};             // Intback status
     PortStatus      port_1_status_{PortStatus::not_connected}; // The port 1 status

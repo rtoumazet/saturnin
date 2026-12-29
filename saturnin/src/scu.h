@@ -107,6 +107,9 @@ class Scu {
     auto operator=(Scu&&) & -> Scu&      = delete;
     ~Scu()                               = default;
 
+    // Resets the SCU registers and the DMA queue (power-on / reset button semantics).
+    void reset();
+
     // Reads 32 bits of data from the specified address in the SCU memory space.
     [[nodiscard]] auto read32(u32 addr) const -> u32;
 
@@ -155,9 +158,6 @@ class Scu {
     //[[nodiscard]] auto emulatorContext() const -> EmulatorContext*;
     //[[nodiscard]] auto memory() const -> Memory*;
   private:
-    // Initializes the SCU registers.
-    void initializeRegisters();
-
     // Configures the DMA transfer.
     auto configureDmaTransfer(DmaLevel level) -> DmaConfiguration;
 

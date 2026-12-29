@@ -729,7 +729,26 @@ void Sh2::powerOnReset() {
         is_binary_file_loaded_ = false;
     }
 
-    initializeOnChipRegisters();
+    // A power-on reset also clears the whole interrupt subsystem (pending
+    // interrupts, level latches, nested-interrupt bookkeeping) and the
+    // DMAC/DIVU state. Without this, state left over from a previous run
+    // survives: e.g. an interrupt level latched between queue and take can
+    // never fire again, and stale queued interrupts would be taken at boot.
+    pending_interrupts_.clear();
+    is_level_interrupted_.fill(false);
+    is_interrupted_    = false;
+    current_interrupt_ = is::undefined;
+    interrupt_stack_.clear();
+    is_nmi_registered_ = false;
+
+    dmac_next_transfer_priority_ = DmaNextTransferPriority::channel_0_first;
+    divu_is_running_             = false;
+    divu_opcode_is_stalled_      = false;
+    divu_remaining_cycles_       = 0;
+    divu_quot_                   = 0;
+    divu_rem_                    = 0;
+
+    reset(); // On-chip registers + FRT counters.
 
     callstack_.clear();
 }
